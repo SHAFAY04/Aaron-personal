@@ -34,6 +34,7 @@ import {
   ComparableListingPayload,
 } from './types';
 import {
+  GetPropertyDetailStatusEnum,
   PropertyDocumentStatusEnum,
   PropertyViewSectionEnum,
 } from '@/constants/enums';
@@ -70,6 +71,17 @@ export const useGetPropertyDetails = (payload: {
   const query = useQuery({
     queryKey: ['propertyDetails', payload.propertyId],
     queryFn: () => getPropertyDetails(payload),
+    refetchInterval: ({ state }) => {
+      const raw = state?.data as unknown as Record<string, unknown> | undefined;
+      const detail =
+        (raw?.data as Record<string, unknown> | undefined) ?? raw;
+      const assessorStatus = detail?.assessorStatus as number | undefined;
+      const webSearchStatus = detail?.webSearchStatus as number | undefined;
+      const isFetchingProperty =
+        assessorStatus === GetPropertyDetailStatusEnum.fetching ||
+        webSearchStatus === GetPropertyDetailStatusEnum.fetching;
+      return isFetchingProperty ? 30000 : false;
+    },
   });
   const { data, isPending, isFetching, isError, isSuccess, error, refetch } =
     query;
@@ -166,6 +178,15 @@ export const useGetPropertyDocument = (
     queryKey: ['propertyDocument', propertyId],
     queryFn: () => getPropertyDocument(propertyId),
     enabled: shouldFetch,
+    refetchInterval: ({ state }) => {
+      const rows = (state?.data?.data ?? []) as Array<{ status?: number }>;
+      const hasInFlight = rows.some(
+        (row) =>
+          row?.status === PropertyDocumentStatusEnum.processing ||
+          row?.status === PropertyDocumentStatusEnum.ready_for_processing,
+      );
+      return hasInFlight ? 5000 : false;
+    },
   });
   const { data, isPending, isError, isSuccess, error } = query;
   return { data, isPending, isError, isSuccess, error };

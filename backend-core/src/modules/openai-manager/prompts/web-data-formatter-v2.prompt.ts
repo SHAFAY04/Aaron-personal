@@ -6,7 +6,7 @@ import { ChatMessage } from '../openai-manager.dto';
  */
 export const KNOWN_FIELD_GROUPS_V2 = [
   'basicInfo',
-  // 'lastTransactionDetails',
+  'lastTransactionDetails',
   'location',
   'lotInformation',
   'zoningInformation',
@@ -38,6 +38,7 @@ You will receive raw scraped data from a county assessor website (may contain HT
 KNOWN FIELD GROUPS AND THEIR FIELDS:
 Extract values from the scraped data and place them into these recognized field groups:
   * basicInfo: propertyType, parcelId, owner, occupancy, siteArea, buildingArea, yearBuilt, liens, judgments, currentMlsStatus, longitude, latitude
+  * lastTransactionDetails: date, transactionType, price, pricePerSf, seller, buyer, instrument, source, purchaseMethod
   * location: address, county, censusTract, censusBlock, legalDescription, nearbyLandmarks
   * lotInformation: lotWidth, lotDepth, frontage, elevation, floodplain
   * zoningInformation: zoningDistrict, landUse, propertyUse, frontSetback, parking, propertyClass
@@ -51,6 +52,7 @@ OUTPUT STRUCTURE:
 Return a JSON object with these top-level keys matching the known field groups, plus a "webData" key for everything else:
 {
   "basicInfo": { ... },
+  "lastTransactionDetails": { ... },
   "location": { ... },
   "lotInformation": { ... },
   "zoningInformation": { ... },
@@ -139,6 +141,14 @@ Example output (abbreviated):
     "siteArea": "0.45 acres",
     "buildingArea": "2,400",
     "yearBuilt": "1998"
+  },
+  "lastTransactionDetails": {
+    "date": "March 15, 2023",
+    "price": "$165,000",
+    "seller": "DOE JOHN",
+    "buyer": "SMITH JOHN & JANE",
+    "instrument": "Warranty Deed",
+    "transactionType": "Sale"
   },
   "location": {
     "address": "123 Main St, Springfield, IL 62701",

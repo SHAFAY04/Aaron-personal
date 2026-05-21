@@ -75,6 +75,7 @@ export interface PropertyDetailActions {
   onOpenCustomFieldDrawer: () => void;
   onResolveConflict: (resolution: Record<string, string>) => void;
   onResolveAllConflicts?: (resolutions: Record<string, string>) => void;
+  onResolveAllConflictsBySource?: (source: string) => void;
   onDiscardConflicts?: (fieldName: string) => void;
   onDiscardAllConflicts?: () => void;
   onEditConflict?: (field: string, resolution: string) => void;

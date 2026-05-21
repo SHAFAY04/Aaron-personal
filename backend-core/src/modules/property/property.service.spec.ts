@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
@@ -26,6 +27,9 @@ import { MessageResponseDto } from 'src/dtos/message-response.dto';
 import { PropertyHelperService } from '../property-helper/property-helper.service';
 import { PropertyComparableService } from '../property-comparable/property-comparable.service';
 import { PropertyReportService } from '../property-report/property-report.service';
+import { WebsearchService } from '../websearch/websearch.service';
+import { OpenaiManagerService } from '../openai-manager/openai-manager.service';
+import { BullmqService } from '../bullmq/bullmq.service';
 
 const mockRepository = () => ({
   find: jest.fn(),
@@ -140,6 +144,12 @@ describe('PropertyService', () => {
         {
           provide: PropertyReportService,
           useValue: { softDeleteByPropertyId: jest.fn() },
+        },
+        { provide: WebsearchService, useValue: { searchPropertyDetailsOnline: jest.fn() } },
+        { provide: OpenaiManagerService, useValue: { getCoreValuesCleaned: jest.fn() } },
+        {
+          provide: BullmqService,
+          useValue: { enqueueBackendAiScraperCall: jest.fn() },
         },
       ],
     }).compile();

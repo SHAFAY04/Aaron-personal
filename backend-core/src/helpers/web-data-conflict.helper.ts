@@ -146,7 +146,7 @@ export function resolveConflictReference(
  */
 const COMPARABLE_GROUPS = [
   'basicInfo',
-  // 'lastTransactionDetails',
+  'lastTransactionDetails',
   'location',
   'lotInformation',
   'zoningInformation',

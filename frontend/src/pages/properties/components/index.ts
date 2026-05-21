@@ -4,7 +4,6 @@ export { default as ComparableTab } from "@/pages/properties/components/comparab
 export { default as ConflictsTab } from "@/pages/properties/components/conflictsTab/ConflictsTab";
 export { default as AddCustomFieldDialog } from "@/pages/properties/components/propertyDetailTab/AddCustomFieldDialog";
 export { default as ChainOfTitleDialog } from "@/pages/properties/components/propertyDetailTab/ChainOfTitleDialog";
-export { default as DynamicTableRowDialog } from "@/pages/properties/components/propertyDetailTab/DynamicTableRowDialog";
 export { default as CustomFieldCard } from "@/pages/properties/components/propertyDetailTab/CustomFieldCard";
 export { default as CustomFieldsDrawer } from "@/pages/properties/components/propertyDetailTab/CustomFieldsDrawer";
 export { default as FieldCard } from "@/pages/properties/components/propertyDetailTab/FieldCard";

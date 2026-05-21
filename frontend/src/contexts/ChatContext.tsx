@@ -8,23 +8,18 @@ interface ChatContextType {
     responseLanguage: responseLanguage;
     handleResponseTypeChange: (type: responseTypes) => void;
     handleResponseLanguageChange: (language: responseLanguage) => void;
-    chatResetSignal: number;
-    resetChat: () => void;
 }
 
 export const ChatContext = createContext<ChatContextType>({
     responseType: "text",
     responseLanguage: "en",
     handleResponseTypeChange: () => { },
-    handleResponseLanguageChange: () => { },
-    chatResetSignal: 0,
-    resetChat: () => { }
+    handleResponseLanguageChange: () => { }
 });
 
 export default function ChatProvider({ children }: { children: React.ReactNode }) {
     const [responseType, setResponseType] = useState<responseTypes>("text");
     const [responseLanguage, setResponseLanguage] = useState<responseLanguage>("en");
-    const [chatResetSignal, setChatResetSignal] = useState(0);
 
     const handleResponseTypeChange = (type: responseTypes) => {
         setResponseType(type);
@@ -34,17 +29,11 @@ export default function ChatProvider({ children }: { children: React.ReactNode }
         setResponseLanguage(language);
     };
 
-    const resetChat = () => {
-        setChatResetSignal(prev => prev + 1);
-    };
-
     const store = {
         responseType,
         responseLanguage,
         handleResponseTypeChange,
-        handleResponseLanguageChange,
-        chatResetSignal,
-        resetChat
+        handleResponseLanguageChange
     };
 
     return (

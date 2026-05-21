@@ -3,7 +3,6 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
 
 from common.public import is_public_endpoint
-from core.config import settings
 from core.jwt import verify_token
 
 
@@ -22,30 +21,33 @@ async def auth_middleware(request: Request, call_next, app):
                 break
 
     # Allow docs & schema
-    if endpoint.startswith(("/openapi")):
+    if endpoint.startswith(("/docs", "/openapi", "/redoc")):
         return await call_next(request)
 
     # Allow public endpoints
     if route and hasattr(route, 'endpoint') and is_public_endpoint(route.endpoint):
         print(f"[DEBUG] Public endpoint accessed: {endpoint}")
-        
         return await call_next(request)
 
-    # For all other endpoints, verify backend key
+    # For all other endpoints, verify token
     try:
-        
-        api_key_header = request.headers.get("x-api-key")
-        backend_ai_api_key = settings.X_API_KEY
-
-        if (
-            not api_key_header 
-            or not backend_ai_api_key 
-            or not api_key_header.strip() == backend_ai_api_key.strip()
-        ):
+        auth_header = request.headers.get("Authorization")
+        if not auth_header or not auth_header.startswith("Bearer "):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Missing or invalid x-api-key header"
+                detail="Missing or invalid authorization header"
             )
+
+        credentials = HTTPAuthorizationCredentials(
+            scheme="Bearer",
+            credentials=auth_header.split(" ")[1]
+        )
+
+        # Verify token
+        verify_token(credentials)
+
+        # You can also attach payload to request.state if needed
+        # request.state.user = payload
 
     except HTTPException as e:
         print(f"[DEBUG] Authentication failed: {e.detail}")

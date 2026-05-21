@@ -109,50 +109,6 @@ class KnowledgeBaseService:
         if settings.QDRANT_API_KEY:
             headers["api-key"] = settings.QDRANT_API_KEY
         return headers
-    
-    async def _ensure_payload_indexes(
-    self,
-    http: httpx.AsyncClient,
-) -> None:
-        index_fields = [
-            ("file_id", "keyword"),
-            ("document_type", "keyword"),
-            ("market_area", "keyword"),
-            ("sub_market", "keyword"),
-            ("city", "keyword"),
-            ("county", "keyword"),
-            ("state", "keyword"),
-            ("region", "keyword"),
-            ("chunk_type", "keyword"),
-            ("date_context", "keyword"),
-            ("property_sectors", "keyword"),
-            ("key_topics", "keyword"),
-        ]
-
-        for field_name, field_schema in index_fields:
-            url = (
-                f"{self._qdrant_base}/collections/"
-                f"{self._collection}/index"
-            )
-
-            body = {
-                "field_name": field_name,
-                "field_schema": field_schema,
-            }
-
-            r = await http.put(
-                url,
-                headers=self._qdrant_headers(),
-                json=body,
-            )
-
-            # Qdrant returns success if index already exists
-            if not r.is_success:
-                raise HTTPException(
-                    502,
-                    f"Qdrant index creation failed for "
-                    f"{field_name}: {r.text}"
-                )
 
     async def _ensure_collection(
         self, http: httpx.AsyncClient, dim: int
@@ -160,13 +116,11 @@ class KnowledgeBaseService:
         url = f"{self._qdrant_base}/collections/{self._collection}"
         r = await http.get(url, headers=self._qdrant_headers())
         if r.status_code == 200:
-            await self._ensure_payload_indexes(http)
             return
         if r.status_code == 404:
             body = {"vectors": {"size": dim, "distance": "Cosine"}}
             r2 = await http.put(url, headers=self._qdrant_headers(), json=body)
             if r2.is_success:
-                await self._ensure_payload_indexes(http)
                 return
             raise HTTPException(
                 502, f"Qdrant create-collection failed: {r2.text}"
@@ -380,14 +334,13 @@ class KnowledgeBaseService:
                     ]
                 }
             }
-            try:
-                r = await http.post(
-                    url,
-                    headers=self._qdrant_headers(),
-                    params={"wait": "true"},
-                    json=body,
-                )
-            except:
+            r = await http.post(
+                url,
+                headers=self._qdrant_headers(),
+                params={"wait": "true"},
+                json=body,
+            )
+            if not r.is_success:
                 raise HTTPException(
                     502, f"Qdrant delete failed: {r.status_code} {r.text}"
                 )

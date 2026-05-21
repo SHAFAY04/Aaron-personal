@@ -37,16 +37,16 @@ export const FIELD_TYPE_REGISTRY: Record<string, FieldType> = {
   'basicInfo.judgments': 'text',
   'basicInfo.currentMlsStatus': 'text',
 
-  // // lastTransactionDetails
-  // 'lastTransactionDetails.date': 'date',
-  // 'lastTransactionDetails.transactionType': 'text',
-  // 'lastTransactionDetails.price': 'currency',
-  // 'lastTransactionDetails.pricePerSf': 'currency',
-  // 'lastTransactionDetails.seller': 'text',
-  // 'lastTransactionDetails.buyer': 'text',
-  // 'lastTransactionDetails.instrument': 'text',
-  // 'lastTransactionDetails.source': 'text',
-  // 'lastTransactionDetails.purchaseMethod': 'text',
+  // lastTransactionDetails
+  'lastTransactionDetails.date': 'date',
+  'lastTransactionDetails.transactionType': 'text',
+  'lastTransactionDetails.price': 'currency',
+  'lastTransactionDetails.pricePerSf': 'currency',
+  'lastTransactionDetails.seller': 'text',
+  'lastTransactionDetails.buyer': 'text',
+  'lastTransactionDetails.instrument': 'text',
+  'lastTransactionDetails.source': 'text',
+  'lastTransactionDetails.purchaseMethod': 'text',
 
   // location
   'location.address': 'address',

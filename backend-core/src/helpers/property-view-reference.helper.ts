@@ -126,7 +126,7 @@ export function wrapTaggedScalar(
 
 const CORE_OBJECT_GROUPS = [
   'basicInfo',
-  // 'lastTransactionDetails',
+  'lastTransactionDetails',
   'location',
   'lotInformation',
   'zoningInformation',

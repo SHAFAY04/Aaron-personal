@@ -56,6 +56,24 @@ const normalizeConflictSource = (source: string) =>
 
 const asStringOrEmpty = (value: unknown) => (value == null ? "" : String(value));
 
+const SOURCE_DISPLAY_RANK: Record<string, number> = {
+  database: 0,
+  web: 1,
+  document: 2,
+};
+
+const getSourceRank = (sourceName: string, fallbackIndex: number) => {
+  const normalized = normalizeConflictSource(sourceName);
+  if (normalized in SOURCE_DISPLAY_RANK) return SOURCE_DISPLAY_RANK[normalized];
+  return 100 + fallbackIndex;
+};
+
+const sortSourcesByDisplayOrder = <T extends { source: string }>(items: T[]): T[] =>
+  items
+    .map((item, index) => ({ item, rank: getSourceRank(item.source, index), index }))
+    .sort((a, b) => (a.rank - b.rank) || (a.index - b.index))
+    .map(({ item }) => item);
+
 function ConflictsTab({
   conflicts,
   onSelectValue,
@@ -73,16 +91,17 @@ function ConflictsTab({
 
   const buildConflictSources = (conflict: ConflictingField): ConflictSourceOption[] => {
     if (conflict.sources?.length) {
-      return conflict.sources.map((src, index) => ({
+      const mapped = conflict.sources.map((src, index) => ({
         source: src.source || normalizeConflictSource(src.label || `source_${index + 1}`),
         title: src.label || src.source || `Source ${index + 1}`,
         value: src.value ?? null,
         tag: src.tag || src.reference?.chip || src.label,
         referenceLink: src.reference?.link || undefined,
       }));
+      return sortSourcesByDisplayOrder(mapped);
     }
 
-    return [
+    const defaults: ConflictSourceOption[] = [
       {
         source: "database",
         title: "Database",
@@ -106,6 +125,7 @@ function ConflictsTab({
         ]
         : []),
     ];
+    return sortSourcesByDisplayOrder(defaults);
   };
 
   const chainConflict = useMemo(

@@ -207,8 +207,8 @@ export default function FieldCard({
             autoFocus
           />
         ) : isBoolean ? (
-          <span className={`inline-flex items-center gap-1.5 rounded-full ${["Yes", "No"].includes(displayValue) ? "px-3 py-1 text-[13px] bg-ash-100" : "p-0 text-[14px] text-forest-830 wrap-break-word leading-snug"} font-semibold ${displayValue === "Yes" ? "text-success-500 ring-success-500/40 ring-1" : displayValue == "No" ? "text-danger-500 ring-danger-500/40 ring-1" : ""} `}>
-            <span className={`h-1.5 w-1.5 rounded-full ${displayValue === "Yes" ? "bg-success-500" : displayValue == "No" ? "bg-danger-500" : "hidden"}`} />
+          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold bg-ash-100 ${displayValue === "Yes" ? "text-success-500 ring-success-500/40" : "text-danger-500 ring-danger-500/40"} ring-1 `}>
+            <span className={`h-1.5 w-1.5 rounded-full ${displayValue === "Yes" ? "bg-success-500" : "bg-danger-500"}`} />
             {displayValue}
           </span>
         ) : isList ? (

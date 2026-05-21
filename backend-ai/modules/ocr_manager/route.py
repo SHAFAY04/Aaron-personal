@@ -7,6 +7,7 @@ router = SmartAPIRouter(prefix="/document-ocr", tags=["Ocr"])
 
 
 @router.post("/perform-ocr")
+@public
 async def perform_ocr(body: PerformOcrRequest):
     service = OcrManager()
 

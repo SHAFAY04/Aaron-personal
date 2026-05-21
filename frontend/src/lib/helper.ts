@@ -77,21 +77,6 @@ export const hasMeaningfulChainRow = (row: TransactionRecord) =>
     return text.length > 0 && text.toLowerCase() !== 'n/a';
   });
 
-export const isChainOfTitleConflict = (conflict: unknown) =>
-  String((conflict as { field?: unknown })?.field ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "") === "chainoftitle";
-
-export const chainConflictHasMeaningfulRows = (conflict: unknown) => {
-  const sources = (conflict as { sources?: Array<{ value?: unknown }> })?.sources ?? [];
-  return sources.some(
-    (src) =>
-      Array.isArray(src?.value) &&
-      (src.value as TransactionRecord[]).some((row) => hasMeaningfulChainRow(row)),
-  );
-};
-
 export const formatDownloadDate = () =>
   new Date().toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "2-digit" }).replace(/\//g, "");
 

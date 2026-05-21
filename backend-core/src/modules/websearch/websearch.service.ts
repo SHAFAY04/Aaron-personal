@@ -178,37 +178,44 @@ export class WebsearchService {
 
     const viewData: Record<string, any> = { ...propertyView.data };
     ensurePropertyDetailCoreLayout(viewData);
-    const core = viewData.core ?? {};
+    viewData.webSearchStatus = ExternalInfoStatusEnum.fetching;
+    propertyView.data = viewData as any;
+    propertyView.hasConflicts =
+      computeHasConflictsFromPropertyViewData(viewData);
+    await this._propertyViewModelRepository.save(propertyView);
 
-    const propertyAddress: { address: string; county: string; city?: string } =
-      {
-        address: String(core.location?.address?.value),
-        county: String(core.location?.county?.value),
-        city: String(core.location?.city?.value),
-      };
+    try {
+      const core = viewData.core ?? {};
 
-    const webSearchResponse =
-      await this._openAiManagerService.getPropertyDetailsByWebSearch(
-        propertyAddress,
-      );
+      const propertyAddress: { address: string; county: string; city?: string } =
+        {
+          address: String(core.location?.address?.value),
+          county: String(core.location?.county?.value),
+          city: String(core.location?.city?.value),
+        };
 
-    const sourceResults: unknown[] = Array.isArray(
-      webSearchResponse?.source_results,
-    )
-      ? webSearchResponse.source_results
-      : [];
+      const webSearchResponse =
+        await this._openAiManagerService.getPropertyDetailsByWebSearch(
+          propertyAddress,
+        );
 
-    const newWebBlocks: PropertyWebDataMap = {};
+      const sourceResults: unknown[] = Array.isArray(
+        webSearchResponse?.source_results,
+      )
+        ? webSearchResponse.source_results
+        : [];
 
-    // Capture the original DB chain once before the loop so conflict comparisons
-    // always use the authoritative database data, even after setChainEntries
-    // clears core.chainOfTitle on the first chain-conflict iteration.
-    const originalDatabaseChain = getChainEntries(viewData.core?.chainOfTitle);
-    // Once any iteration finds a chain conflict the core chain stays empty for
-    // all subsequent iterations — no-conflict sources must not re-populate it.
-    let chainConflictEverFound = false;
+      const newWebBlocks: PropertyWebDataMap = {};
 
-    for (let i = 0; i < sourceResults.length; i++) {
+      // Capture the original DB chain once before the loop so conflict comparisons
+      // always use the authoritative database data, even after setChainEntries
+      // clears core.chainOfTitle on the first chain-conflict iteration.
+      const originalDatabaseChain = getChainEntries(viewData.core?.chainOfTitle);
+      // Once any iteration finds a chain conflict the core chain stays empty for
+      // all subsequent iterations — no-conflict sources must not re-populate it.
+      let chainConflictEverFound = false;
+
+      for (let i = 0; i < sourceResults.length; i++) {
       const row = sourceResults[i] as Record<string, any>;
       const sourceUrl = row.sourceUrl as string;
       if (!sourceUrl || typeof sourceUrl !== 'string') {
@@ -336,6 +343,8 @@ export class WebsearchService {
 
     wrapCoreWithDatabaseReferences(viewData.core as Record<string, unknown>);
 
+    viewData.webSearchStatus = ExternalInfoStatusEnum.active;
+    viewData.isWebDataFetched = true;
     propertyView.data = viewData as any;
     propertyView.propertyType =
       extractNormalizedPropertyTypeFromViewPayload(
@@ -346,6 +355,28 @@ export class WebsearchService {
     await this._propertyViewModelRepository.save(propertyView);
 
     return propertyView;
+    } catch (err: unknown) {
+      this.logger.error(
+        `searchPropertyDetailsOnline failed for property ${propertyId}`,
+        err instanceof Error ? err.stack : String(err),
+      );
+      try {
+        const propertyView = await this._propertyViewModelRepository.findOne({
+          where: { propertyId },
+        });
+        if (propertyView) {
+          const viewData = { ...(propertyView.data as Record<string, any>) };
+          viewData.webSearchStatus = ExternalInfoStatusEnum.failed;
+          viewData.isWebDataFetched = false;
+          propertyView.data = viewData as any;
+          propertyView.hasConflicts = computeHasConflictsFromPropertyViewData(viewData);
+          await this._propertyViewModelRepository.save(propertyView);
+        }
+      } catch {
+        /* avoid masking original error */
+      }
+      throw err;
+    }
   }
 
   //runs prompt to return a user friendly response in string format

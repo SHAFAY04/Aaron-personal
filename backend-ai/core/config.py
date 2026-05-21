@@ -8,7 +8,6 @@ class Settings(BaseSettings):
     APP_NAME: str = Field(default="fastapi_boilerplate")
     APP_ENV: str = Field(default="development")
     APP_PORT: int = Field(default=8000)
-    X_API_KEY:str=Field(default="")
 
     # Chrome binary path (from backend-core puppeteer cache)
     CHROME_BINARY_PATH: str = Field(default="")

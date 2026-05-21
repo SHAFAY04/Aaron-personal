@@ -38,6 +38,7 @@ import {
 import { deliveryRangeFromFilters } from 'src/helpers/client-listing.helper';
 import { getPresignedUrl } from 'src/helpers/S3.helper';
 import { MediaStatusEnum } from '../media/entities/media.entity';
+import { BullmqService } from '../bullmq/bullmq.service';
 
 const KB_ERROR_BODY_MAX_LEN = 500;
 
@@ -215,8 +216,6 @@ export class PropertyMarketContextDocumentService {
     PropertyMarketContextDocumentService.name,
   );
   private baseUrl: string;
-  private x_api_key:string 
-
 
   constructor(
     @InjectRepository(PropertyMarketContextDocumentModel)
@@ -224,15 +223,13 @@ export class PropertyMarketContextDocumentService {
     @InjectRepository(MediaModel)
     private readonly _mediaModelRepository: Repository<MediaModel>,
     private readonly mediaService: MediaService,
+    private readonly bullMqService:BullmqService
   ) {
     this.baseUrl = AppEnv('BACKEND_AI_BASE_URL', 'http://localhost:8000');
     this.logger.log(
       `Knowledge base requests use BACKEND_AI_BASE_URL=${this.baseUrl} (POST /knowledge-base/ask). Copilot and POST /property-market-context-document/answer-query share this upstream.`,
     );
-    this.x_api_key= AppEnv('X_API_KEY', '').trim();
   }
-
-  
 
   async processUpload(
     @Body() body: ProcessMarketContextDocumentUploadDTO,
@@ -290,44 +287,11 @@ export class PropertyMarketContextDocumentService {
     newDocument.status = PropertyMarketContextDocumentStatusEnum.processing;
     await this._propertyMarketContextDocumentRepository.save(newDocument);
 
-    try {
-      const ingestResponse = await axios.post(
-        `${this.baseUrl}/knowledge-base/ingest`,
-        {
-          preSignedUrl: media.url,
-          fileName: finalKey,
-          fileId: media.id,
-        },
-        { headers: { 'Content-Type': 'application/json','x-api-key': this.x_api_key }, timeout: 120_000 },
-      );
-
-      const kbFileId = ingestResponse.data?.file_id;
-      this.logger.log(
-        `Knowledge base ingestion completed: ${ingestResponse.data?.total_chunks ?? 0} chunks (file_id=${kbFileId})`,
-      );
-
-      // newDocument.key = kbFileId ?? mediaName;
-      newDocument.status = PropertyMarketContextDocumentStatusEnum.completed;
-      await this._propertyMarketContextDocumentRepository.save(newDocument);
-    } catch (error) {
-      this.logger.error('Knowledge base ingestion failed', error);
-      newDocument.status = PropertyMarketContextDocumentStatusEnum.failed;
-      await this._propertyMarketContextDocumentRepository.save(newDocument);
-
-      if (isAxiosError(error)) {
-        const status = error.response?.status ?? HttpStatus.BAD_GATEWAY;
-        const detail = error.response?.data ?? error.message;
-        throw new HttpException(
-          { message: 'Knowledge base ingestion failed', detail },
-          status,
-        );
-      }
-      throw error;
-    }
+    await this.bullMqService.enqueueBackendAiRagCall(newDocument.id,mediaId)
 
     return {
       skippedEmbeddingAndGraph: false,
-      message: 'Document ingested into knowledge base successfully.',
+      message: 'Document is under processing.',
       propertyMarketContextDocumentId: newDocument.id,
       mediaId,
     };
@@ -430,7 +394,7 @@ export class PropertyMarketContextDocumentService {
           fileName: finalKey,
           fileId: media.id,
         },
-        { headers: { 'Content-Type': 'application/json' ,'x-api-key': this.x_api_key}, timeout: 120_000 },
+        { headers: { 'Content-Type': 'application/json' }, timeout: 120_000 },
       );
 
       this.logger.log(
@@ -571,7 +535,7 @@ export class PropertyMarketContextDocumentService {
         await axios.delete(
           `${this.baseUrl}/knowledge-base/documents/${propertyDocument.mediaId}`,
           {
-            headers: { 'Content-Type': 'application/json','x-api-key': this.x_api_key },
+            headers: { 'Content-Type': 'application/json' },
             timeout: 30_000,
           },
         );
@@ -687,7 +651,7 @@ export class PropertyMarketContextDocumentService {
       const response = await axios.post(
         `${this.baseUrl}/knowledge-base/ask`,
         { query: userQuery },
-        { headers: { 'Content-Type': 'application/json','x-api-key': this.x_api_key }, timeout: 60_000 },
+        { headers: { 'Content-Type': 'application/json' }, timeout: 60_000 },
       );
       const data = response.data;
       await this.enrichKnowledgeBaseAskSourcesWithUrls(data);

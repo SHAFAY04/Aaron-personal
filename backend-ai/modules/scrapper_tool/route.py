@@ -8,6 +8,7 @@ router = SmartAPIRouter(prefix="/scrapper-tool", tags=["Scrapper"])
 
 
 @router.get("/scrape-washington/{parcel_number}")
+@public
 def scrape_washington(parcel_number: str):
     start_time = time.perf_counter()
     service = ScrapperService()
@@ -19,6 +20,7 @@ def scrape_washington(parcel_number: str):
 
 
 @router.get("/scrape-benton/{parcel_number}")
+@public
 def scrape_benton(parcel_number: str):
     start_time = time.perf_counter()
     service = ScrapperService()

@@ -8,6 +8,7 @@ import {
   ChainOfTitleEntryResponse,
   ComparablePropertyResponse,
   DevelopmentControlsResponse,
+  LastTransactionDetailsResponse,
   LocationCountResponse,
   LocationResponse,
   LotInformationResponse,
@@ -184,8 +185,8 @@ export function MapToPropertyDetailsResponse(
   result.core = new PropertyDetailCoreResponse();
   const core = result.core;
   core.basicInfo = new BasicInfoResponse();
-  // const lastTransactionDetails = new LastTransactionDetailsResponse();
-  // core.lastTransactionDetails = lastTransactionDetails;
+  const lastTransactionDetails = new LastTransactionDetailsResponse();
+  core.lastTransactionDetails = lastTransactionDetails;
   core.location = new LocationResponse();
   core.lotInformation = new LotInformationResponse();
   core.zoningInformation = new ZoningInformationResponse();
@@ -232,40 +233,40 @@ export function MapToPropertyDetailsResponse(
   );
 
   //MAPPING LAST TRANSACTION DETAILS
-  // lastTransactionDetails.date = TAG(
-  //   property.lastSales[0].saleDate?.toString() ?? 'N/A',
-  // );
-  // lastTransactionDetails.transactionType = TAG(
-  //   property.lastSales[0].transactionType ?? 'N/A',
-  // );
-  // lastTransactionDetails.price = TAG(
-  //   fmtCurrencyValue(property.lastSales[0].saleAmount),
-  // );
-  // lastTransactionDetails.pricePerSf = TAG(
-  //   fmtCurrencyValue(property.propertyInfos[0].pricePerSquareFoot),
-  // );
-  // lastTransactionDetails.seller = TAG(
-  //   property.lastSales[0].sellerNames ?? 'N/A',
-  // );
-  // lastTransactionDetails.buyer = TAG(property.lastSales[0].buyerNames ?? 'N/A');
-  // lastTransactionDetails.instrument = TAG(
-  //   property.lastSales[0].documentType ?? 'N/A',
-  // );
-  // lastTransactionDetails.source = TAG(
-  //   property.lastSales[0].documentNumber ?? 'N/A',
-  // );
-  // lastTransactionDetails.purchaseMethod = TAG(
-  //   property.lastSales[0].purchaseMethod ?? 'N/A',
-  // );
+  lastTransactionDetails.date = TAG(
+    property.lastSales[0].saleDate?.toString() ?? 'N/A',
+  );
+  lastTransactionDetails.transactionType = TAG(
+    property.lastSales[0].transactionType ?? 'N/A',
+  );
+  lastTransactionDetails.price = TAG(
+    fmtCurrencyValue(property.lastSales[0].saleAmount),
+  );
+  lastTransactionDetails.pricePerSf = TAG(
+    fmtCurrencyValue(property.propertyInfos[0].pricePerSquareFoot),
+  );
+  lastTransactionDetails.seller = TAG(
+    property.lastSales[0].sellerNames ?? 'N/A',
+  );
+  lastTransactionDetails.buyer = TAG(property.lastSales[0].buyerNames ?? 'N/A');
+  lastTransactionDetails.instrument = TAG(
+    property.lastSales[0].documentType ?? 'N/A',
+  );
+  lastTransactionDetails.source = TAG(
+    property.lastSales[0].documentNumber ?? 'N/A',
+  );
+  lastTransactionDetails.purchaseMethod = TAG(
+    property.lastSales[0].purchaseMethod ?? 'N/A',
+  );
 
-  // if (
-  //   lastTransactionDetails.date.value === 'N/A' &&
-  //   (lastTransactionDetails.price.value === 'N/A' ||
-  //     lastTransactionDetails.price.value === '0') &&
-  //   lastTransactionDetails.seller.value === 'N/A' &&
-  //   lastTransactionDetails.buyer.value === 'N/A'
-  // )
-  //   delete core.lastTransactionDetails;
+  if (
+    lastTransactionDetails.date.value === 'N/A' &&
+    (lastTransactionDetails.price.value === 'N/A' ||
+      lastTransactionDetails.price.value === '0') &&
+    lastTransactionDetails.seller.value === 'N/A' &&
+    lastTransactionDetails.buyer.value === 'N/A'
+  )
+    delete core.lastTransactionDetails;
 
   //MAPPING LOCATION
   core.location.address = TAG(

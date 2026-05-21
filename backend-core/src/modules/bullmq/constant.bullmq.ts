@@ -1,0 +1,2 @@
+export const LOGGER_JOB_REPEAT_TIME_IN_MS = 1000 * 30
+export const DELETE_MEDIA_JOB_REPEAT_TIME_IN_MS = 1000 * 60 * 5

@@ -111,84 +111,24 @@ export interface PropertyDetailsData {
   core:
   {
     basicInfo?: {
-      propertyType?: PropertyApiValue;
-      parcelId?: PropertyApiValue;
-      owner?: PropertyApiValue;
-      occupancy?: PropertyApiValue;
-      siteArea?: PropertyApiValue;
-      buildingArea?: PropertyApiValue;
-      zoning?: PropertyApiValue;
-      yearBuilt?: PropertyApiValue;
-      liens?: PropertyApiValue;
-      judgments?: PropertyApiValue;
-      county?: PropertyApiValue;
-      currentMlsStatus?: PropertyApiValue;
-      longitude?: PropertyApiValue;
-      latitude?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
     lastTransactionDetails?: {
-      date?: PropertyApiValue;
-      transactionType?: PropertyApiValue;
-      price?: PropertyApiValue;
-      pricePerSf?: PropertyApiValue;
-      seller?: PropertyApiValue;
-      buyer?: PropertyApiValue;
-      instrument?: PropertyApiValue;
-      source?: PropertyApiValue;
-      purchaseMethod?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
     location?: {
-      address?: PropertyApiValue;
-      county?: PropertyApiValue;
-      city?: PropertyApiValue;
-      state?: PropertyApiValue;
-      censusTract?: PropertyApiValue;
-      censusBlock?: PropertyApiValue;
-      legalDescription?: PropertyApiValue;
-      nearbyLandmarks?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
     lotInformation?: {
-      lotSize?: PropertyApiValue;
-      lotSquareFeet?: PropertyApiValue;
-      lotWidth?: PropertyApiValue;
-      lotDepth?: PropertyApiValue;
-      frontage?: PropertyApiValue;
-      elevation?: PropertyApiValue;
-      floodplain?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
     zoningInformation?: {
-      zoningDistrict?: PropertyApiValue;
-      landUse?: PropertyApiValue;
-      propertyUse?: PropertyApiValue;
-      frontSetback?: PropertyApiValue;
-      parking?: PropertyApiValue;
-      apn?: PropertyApiValue;
-      propertyClass?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
     assessmentAndTaxInformation?: {
-      assessmentYear?: PropertyApiValue;
-      landValue?: PropertyApiValue;
-      buildingValue?: PropertyApiValue;
-      totalAssessed?: PropertyApiValue;
-      marketValue?: PropertyApiValue;
-      taxesDue?: PropertyApiValue;
-      taxYear?: PropertyApiValue;
-      marketLandValue?: PropertyApiValue;
-      marketImprovementValue?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
     mortgageInformation?: {
-      currentMortgageBalance?: PropertyApiValue;
-      mortgageHolder?: PropertyApiValue;
-      monthlyPayment?: PropertyApiValue;
-      loanType?: PropertyApiValue;
-      equityPosition?: PropertyApiValue;
-      estimatedEquity?: PropertyApiValue;
       [key: string]: PropertyApiValue;
     };
   }
@@ -198,25 +138,9 @@ export interface PropertyDetailsData {
   includeAssessorData?: boolean;
   comparablePropertyIds?: number[];
   chainOfTitle?: Array<{
-    date?: PropertyApiValue;
-    seller?: PropertyApiValue;
-    buyer?: PropertyApiValue;
-    price?: PropertyApiValue;
-    pricePerSF?: PropertyApiValue;
-    instrument?: PropertyApiValue;
-    source?: PropertyApiValue;
-    transactionType?: PropertyApiValue;
-    purchaseMethod?: PropertyApiValue;
+    [key: string]: PropertyApiValue;
   }> | PropertyDataWithReference<Array<{
-    date?: PropertyApiValue;
-    seller?: PropertyApiValue;
-    buyer?: PropertyApiValue;
-    price?: PropertyApiValue;
-    pricePerSF?: PropertyApiValue;
-    instrument?: PropertyApiValue;
-    source?: PropertyApiValue;
-    transactionType?: PropertyApiValue;
-    purchaseMethod?: PropertyApiValue;
+    [key: string]: PropertyApiValue;
   }>>;
   swotData?: {
     isActive?: boolean;

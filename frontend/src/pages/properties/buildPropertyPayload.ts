@@ -151,31 +151,6 @@ const toTableRowsPayload = (rows: PropertyFieldSection["tableData"]): Record<str
   });
 };
 
-const wrapTopLevelSourceKeys = (
-  bucket: Record<string, unknown>,
-  sections: PropertyFieldSection[],
-  source: SourceKey,
-) => {
-  const referencesByTopKey: Record<string, PropertyReference | undefined> = {};
-  sections.forEach((section) => {
-    if (section.source !== source) return;
-    if (!section.sourceGroupReference) return;
-    const topKey = String(section.dataPath ?? "").split(".").filter(Boolean)[0];
-    if (!topKey) return;
-    if (!(topKey in referencesByTopKey)) {
-      referencesByTopKey[topKey] = section.sourceGroupReference;
-    }
-  });
-
-  Object.keys(bucket).forEach((key) => {
-    const value = bucket[key];
-    if (!isRecord(value)) return;
-    const reference = referencesByTopKey[key];
-    if (!reference) return;
-    bucket[key] = { data: value, reference };
-  });
-};
-
 const applySectionsToPayload = (
   sections: PropertyFieldSection[],
   source: SourceKey,
@@ -187,32 +162,43 @@ const applySectionsToPayload = (
       if (!section.dataPath) return;
 
       if (section.type === "grid") {
-        // FIX: Don't merge with existing data - only use what's in sections
+        const existingValue = getDeepValue(target, section.dataPath);
+        const existingSectionObject = unwrapSectionObject(existingValue);
         const sectionObject = Object.fromEntries(
           (section.fields ?? []).map((field) => [field.name, toFieldValuePayload(field)]),
         );
+        const mergedSectionObject = {
+          ...existingSectionObject,
+          ...sectionObject,
+        };
         // Grid sections should serialize as plain objects; section-level {data, reference}
         // wrappers are reserved for table sections only.
-        setDeepValue(target, section.dataPath, sectionObject);
+        setDeepValue(target, section.dataPath, mergedSectionObject);
         return;
       }
 
       if (section.type === "table") {
+        const existingValue = getDeepValue(target, section.dataPath);
         const rows = toTableRowsPayload(section.tableData);
         const sectionReference = toReferencePayload(section.reference, {
           forceModified: Boolean(section.isModified),
         });
-        setDeepValue(target, section.dataPath, sectionReference ? { data: rows, reference: sectionReference } : rows);
+        const existingReference = unwrapSectionReference(existingValue);
+        const reference = sectionReference ?? existingReference;
+        setDeepValue(target, section.dataPath, reference ? { data: rows, reference } : rows);
         return;
       }
 
+      const existingValue = getDeepValue(target, section.dataPath);
       const sectionReference = toReferencePayload(section.reference, {
         forceModified: Boolean(section.isModified),
       });
+      const existingReference = unwrapSectionReference(existingValue);
+      const reference = sectionReference ?? existingReference;
       setDeepValue(
         target,
         section.dataPath,
-        sectionReference ? { value: section.textContent ?? "", reference: sectionReference } : section.textContent ?? "",
+        reference ? { value: section.textContent ?? "", reference } : section.textContent ?? "",
       );
     });
 };
@@ -365,32 +351,16 @@ export const buildPropertyPayload = ({
     normalizedData.id,
   );
 
-  // FIX: Build core/webData/documentData from scratch using only sections
-  // This ensures deleted fields don't reappear in the payload
-  const currentCore: Record<string, unknown> = {};
-  const currentWebData: Record<string, unknown> = {};
-  const currentDocumentData: Record<string, unknown> = {};
+  const currentCore = cloneRecord(normalizedData.core);
+  const currentWebData = cloneRecord(normalizedData.webData);
+  const currentDocumentData = cloneRecord(normalizedData.documentData);
 
   applySectionsToPayload(sections, "core", currentCore);
   applySectionsToPayload(sections, "web", currentWebData);
   applySectionsToPayload(sections, "document", currentDocumentData);
 
-  // Web/document top-level keys (e.g., webData.assessor, documentData.doc1) must be
-  // wrapped as { data, reference } so the source-group chip survives the round-trip.
-  wrapTopLevelSourceKeys(currentWebData, sections, "web");
-  wrapTopLevelSourceKeys(currentDocumentData, sections, "document");
-
-  // Build payload with only sections-derived data for core/webData/documentData
-  // Preserve other metadata from baseData but don't mix in old field values
-  const baseMetadata = isRecord(baseData) ? { ...baseData } : isRecord(normalizedData) ? { ...normalizedData } : {};
-  
-  // Remove the old data structures so we don't accidentally restore deleted fields
-  delete baseMetadata.core;
-  delete baseMetadata.webData;
-  delete baseMetadata.documentData;
-
   const payloadData = {
-    ...baseMetadata,
+    ...(baseData ?? normalizedData),
     propertyId: Number.isFinite(propertyId) ? propertyId : undefined,
     comparablePropertyIds: includeComparables
       ? selectedComparableIds

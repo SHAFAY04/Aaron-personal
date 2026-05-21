@@ -14,6 +14,7 @@ import type { PropertyDetailActions } from "@/components/common/copilot/types";
 
 import { ReportViewerModal } from "@/pages/reports/components";
 import { PROPERTY_LOADING_STEPS, PROPERTY_TIPS } from "@/constants/constants";
+import { GetPropertyDetailStatusEnum } from "@/constants/enums";
 import { extractReference, extractReferenceValue, formatDate, hasMeaningfulChainRow, humanizeKey } from "@/lib/helper";
 import { buildPropertyPayload } from "./buildPropertyPayload";
 import UploadDocumentLoader from "./components/UploadDocumentLoader";
@@ -540,6 +541,15 @@ const PropertyDetailPage = () => {
     isFetching: isRefetchingPropertyDetails,
   } = useGetPropertyDetails({ propertyId: Number(params.id), realestatePropertyId: location?.state?.realestatePropertyId });
 
+  const isPropertyDetailFetchingFromSources = useMemo(() => {
+    const raw = propertyDetails as unknown as Record<string, unknown> | undefined;
+    const detail = (raw?.data as Record<string, unknown> | undefined) ?? raw;
+    return (
+      detail?.assessorStatus === GetPropertyDetailStatusEnum.fetching ||
+      detail?.webSearchStatus === GetPropertyDetailStatusEnum.fetching
+    );
+  }, [propertyDetails]);
+
   const { mutate: updatePropertyDetails, isPending: isUpdatingProperty } = useUpdatePropertyDetails();
   const { data: existingSwotResponse } = useGetPropertySWOT(propertyDetails?.propertyId);
   const existingSwotAnalysis: SWOTAnalysis | null = useMemo(
@@ -688,11 +698,6 @@ const PropertyDetailPage = () => {
     row?: TransactionRecord;
     index?: number;
   }) => {
-    const isChainRowAction =
-      Boolean(action.sectionId) &&
-      ["addTableRow", "editTableRow", "deleteTableRow"].includes(action.type) &&
-      sections.find((s) => s.id === action.sectionId)?.dataPath === "chainOfTitle";
-
     setSections((prev) => {
       if (action.type === "addField" && action.sectionId && action.field) {
         const sectionExists = prev.some((section) => section.id === action.sectionId);
@@ -784,16 +789,6 @@ const PropertyDetailPage = () => {
         })
         .filter(Boolean) as PropertyFieldSection[];
     });
-
-    if (isChainRowAction) {
-      setConflicts((prev) =>
-        prev.map((conflict) =>
-          conflict.field === "chainOfTitle" && !conflict.isResolved
-            ? { ...conflict, isResolved: true }
-            : conflict,
-        ),
-      );
-    }
 
     setHasUnsavedChanges(true);
   };
@@ -1199,7 +1194,6 @@ const PropertyDetailPage = () => {
       case "swot":
         return (
           <SwotTab
-            key={`swot-${resetSignal}`}
             propertyId={propertyDetails?.propertyId}
             isDataStale={false}
             externalSwotData={swotAnalysisState}
@@ -1209,10 +1203,7 @@ const PropertyDetailPage = () => {
             hasUnsavedChanges={hasUnsavedChanges}
             onRequestGenerate={() => { setSaveDialogMode("swot"); setOpen({ saveConfirm: true }); }}
             generateSignal={swotGenerateSignal}
-            onGenerateComplete={() => {
-              setOpen({ swotGenerate: false });
-              setSwotGenerateSignal(0);
-            }}
+            onGenerateComplete={() => setOpen({ swotGenerate: false })}
             onUnsavedChangesCleared={() => setHasUnsavedChanges(false)}
           />
         );
@@ -1221,7 +1212,7 @@ const PropertyDetailPage = () => {
     }
   };
 
-  if (isPropertyLoading) return <PropertyDetailLoader mode="property_detail" LOADING_STEPS={PROPERTY_LOADING_STEPS} TIPS={PROPERTY_TIPS} />;
+  if (isPropertyLoading || isPropertyDetailFetchingFromSources) return <PropertyDetailLoader mode="property_detail" LOADING_STEPS={PROPERTY_LOADING_STEPS} TIPS={PROPERTY_TIPS} />;
   if (isError) return <PropertyDetailPageError refetchPropertyDetails={refetchPropertyDetails} />;
   if (uploadLoaderState.active) return <UploadDocumentLoader files={uploadLoaderState.files} onComplete={undefined} />;
 
@@ -1804,6 +1795,46 @@ const PropertyDetailPage = () => {
         return plan ? [plan] : [];
       });
       applyConflictResolutionPlans(plans);
+    },
+    onResolveAllConflictsBySource: (source: string) => {
+      const normalizedSource = String(source ?? "").trim().toLowerCase();
+      if (!normalizedSource) {
+        toast.error("Please specify a source (database, web, or document).");
+        return;
+      }
+
+      const plans: ConflictResolutionPlan[] = [];
+      const skipped: string[] = [];
+
+      conflicts.forEach((conflict) => {
+        if (conflict.isResolved) return;
+
+        const matchingSource = conflict.sources?.find(
+          (entry) => String(entry.source ?? "").toLowerCase() === normalizedSource,
+        );
+
+        if (!matchingSource || matchingSource.value == null) {
+          skipped.push(conflict.label || conflict.field);
+          return;
+        }
+
+        const plan = buildConflictResolutionPlan(conflict.field, matchingSource.source);
+        if (plan) plans.push(plan);
+      });
+
+      if (plans.length === 0) {
+        toast.error(`No conflicts could be resolved using the "${normalizedSource}" source.`);
+        return;
+      }
+
+      applyConflictResolutionPlans(plans);
+
+      if (skipped.length > 0) {
+        toast.info(
+          `Skipped ${skipped.length} conflict${skipped.length === 1 ? "" : "s"} ` +
+            `with no "${normalizedSource}" value: ${skipped.join(", ")}.`,
+        );
+      }
     },
     onDiscardConflicts: (fieldName: string) => {
       const resolvedFieldName = resolveConflictFieldName(fieldName);

@@ -14,6 +14,7 @@ import { ReportStatusEnum } from '../property-report/entities/property-report.en
 import { ConflictsResult } from 'src/helpers/web-data-conflict.helper';
 import { IsOptional } from 'class-validator';
 import { ParcelBoundaryMapDetailsDto } from 'src/dtos/parcel-boundary-map.dto';
+import { ExternalInfoStatusEnum } from './entities/property-external-info.entity';
 
 export class LocationCountResponse {
   @ApiProperty()
@@ -111,34 +112,34 @@ export class BasicInfoResponse {
   latitude: TaggedScalarDto;
 }
 
-// export class LastTransactionDetailsResponse {
-//   @ApiProperty({ type: TaggedScalarDto })
-//   date: TaggedScalarDto;
+export class LastTransactionDetailsResponse {
+  @ApiProperty({ type: TaggedScalarDto })
+  date: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   transactionType: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  transactionType: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   price: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  price: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   pricePerSf: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  pricePerSf: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   seller: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  seller: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   buyer: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  buyer: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   instrument: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  instrument: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   source: TaggedScalarDto;
+  @ApiProperty({ type: TaggedScalarDto })
+  source: TaggedScalarDto;
 
-//   @ApiProperty({ type: TaggedScalarDto })
-//   purchaseMethod: TaggedScalarDto;
-// }
+  @ApiProperty({ type: TaggedScalarDto })
+  purchaseMethod: TaggedScalarDto;
+}
 
 export class LocationResponse {
   @ApiProperty({ type: TaggedScalarDto })
@@ -423,8 +424,8 @@ export class PropertyDetailCoreResponse {
   @ApiProperty()
   basicInfo: BasicInfoResponse;
 
-  // @ApiProperty()
-  // lastTransactionDetails?: LastTransactionDetailsResponse;
+  @ApiProperty()
+  lastTransactionDetails?: LastTransactionDetailsResponse;
 
   @ApiProperty()
   location: LocationResponse;
@@ -508,7 +509,19 @@ export class PropertyDetailResponseV2 extends BasePropertyDetailResponseV2 {
 
   @ApiProperty()
   isWebDataFetched: boolean;
-  
+
+  @ApiProperty({
+    enum: ExternalInfoStatusEnum,
+    enumName: 'ExternalInfoStatusEnum',
+  })
+  assessorStatus: ExternalInfoStatusEnum;
+
+  @ApiProperty({
+    enum: ExternalInfoStatusEnum,
+    enumName: 'ExternalInfoStatusEnum',
+  })
+  webSearchStatus: ExternalInfoStatusEnum;
+
   @ApiProperty()
   reasonsOfRemoval:object
 }

@@ -143,52 +143,52 @@ export class BasicInfoRequest {
   latitude: TaggedScalarDto;
 }
 
-// export class LastTransactionDetailsRequest {
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   date: TaggedScalarDto;
+export class LastTransactionDetailsRequest {
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  date: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   transactionType: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  transactionType: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   price: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  price: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   pricePerSf: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  pricePerSf: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   seller: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  seller: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   buyer: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  buyer: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   instrument: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  instrument: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   source: TaggedScalarDto;
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  source: TaggedScalarDto;
 
-//   @IsOptional()
-//   @ValidateNested()
-//   @Type(() => TaggedScalarDto)
-//   purchaseMethod: TaggedScalarDto;
-// }
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TaggedScalarDto)
+  purchaseMethod: TaggedScalarDto;
+}
 
 export class LocationRequest {
   @IsOptional()

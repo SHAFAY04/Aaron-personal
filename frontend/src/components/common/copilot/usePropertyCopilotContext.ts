@@ -1,7 +1,6 @@
 import { useCopilotReadable } from '@copilotkit/react-core';
 import { PropertyFieldSection, SWOTAnalysis } from '@/types';
 import { ComparablePropertyResponse, PropertyDetailsData } from '@/modules/property-detail';
-import { chainConflictHasMeaningfulRows, isChainOfTitleConflict } from '@/lib/helper';
 
 interface PropertyCopilotContextProps {
   propertyData: PropertyDetailsData | undefined;
@@ -32,11 +31,9 @@ export function usePropertyCopilotContext({
   isGeneratingSWOT,
   activeTab,
 }: PropertyCopilotContextProps) {
-  const unresolvedConflicts = (conflicts ?? []).filter((conflict) => {
-    if ((conflict as { isResolved?: boolean })?.isResolved) return false;
-    if (isChainOfTitleConflict(conflict) && !chainConflictHasMeaningfulRows(conflict)) return false;
-    return true;
-  }) as Array<{ field?: string; label?: string }>;
+  const unresolvedConflicts = (conflicts ?? []).filter(
+    (conflict) => !(conflict as { isResolved?: boolean })?.isResolved,
+  ) as Array<{ field?: string; label?: string }>;
 
   useCopilotReadable({
     description:

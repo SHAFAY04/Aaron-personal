@@ -8,6 +8,7 @@ import { PropertyDocumentController } from './property-document.controller';
 import { PropertyDocumentService } from './property-document.service';
 import { MediaModule } from '../media/media.module';
 import { OpenaiManagerModule } from '../openai-manager/openai-manager.module';
+import { BullmqModule } from '../bullmq/bullmq.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -16,6 +17,7 @@ import { OpenaiManagerModule } from '../openai-manager/openai-manager.module';
       PropertyViewModel,
       MediaModel,
     ]),
+    BullmqModule,
     MediaModule,
     OpenaiManagerModule
   ],

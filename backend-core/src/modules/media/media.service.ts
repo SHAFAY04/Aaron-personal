@@ -5,7 +5,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { In, Repository } from 'typeorm';
+import { Between, In, LessThanOrEqual, Repository } from 'typeorm';
 import { MediaModel, MediaStatusEnum, MediaTypeEnum } from './entities/media.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUploadDto } from './dtos/media.request.dto';
@@ -153,11 +153,16 @@ export class MediaService {
     }
   }
 
+  //this method will be utilized by the delete-media-queue of bullMQ
   async deleteFinal() {
+
+    const now = new Date();
+    const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
     let markedForDeletionMedia = await this.mediaRepository.find({
-      where: { mediaStatus: MediaStatusEnum.markedForDeletion },
-      take: 5,
+      where: { id:66,mediaStatus: MediaStatusEnum.markedForDeletion,updatedAt: LessThanOrEqual(twentyFourHoursAgo)},
     });
+    console.log(markedForDeletionMedia)
 
     if (!markedForDeletionMedia || markedForDeletionMedia.length === 0) {
       throw new NotFoundException('No Media currently marked for deletion!');

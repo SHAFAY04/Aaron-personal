@@ -357,36 +357,13 @@ class CountyAssessorScraperStealth:
             print(f"✗ Error: {str(e)}")
             raise
 
-    @staticmethod
-    def _washington_panel_title(panel) -> str:
-        """Title for a parcel card block: new layout uses panel h2; legacy uses <section aria-label>."""
-        aria = (panel.get_attribute("aria-label") or "").strip()
-        if aria:
-            return aria
-        for sel in (
-            "h2.panel-heading.panel-title",
-            "h2.panel-title.panel-heading",
-            "h2.panel-title",
-        ):
-            el = panel.query_selector(sel)
-            if el:
-                text = el.text.strip()
-                if text:
-                    return text
-        counter = panel.query_selector("#commercialCardCounter")
-        if counter:
-            text = counter.text.strip()
-            if text:
-                return text
-        return ""
-
     def _scrape_washington_detail(self) -> Dict[str, Any]:
         """Extract Washington County data"""
         try:
             # query selector all doesnt exist in SB itself but once you have stored a table in a variable
             # then you cant do find_elements etc on its inner content because tables are CDP something
             # table element is of type CDP or something so we gotta do query selector all on its children or inner content
-            self.driver.wait_for_element("#printArea", timeout=45)
+            self.driver.wait_for_element("table", timeout=30)
             # whole_html_data = self.driver.find_element(
             #     By.CSS_SELECTOR, "div.col-sm-12.parcelCardPanel").get_attribute("outerHTML")
             # data["raw_html"] = whole_html_data
@@ -400,45 +377,52 @@ class CountyAssessorScraperStealth:
             #     if table_data:
             #         data["tables"].append(table_data)
 
-            # New actdatascout layout: blocks are div.panel.panel-generic under #printArea (no <section>).
-            # Fall back to <section aria-label> if present (older pages).
-            blocks = self.driver.find_elements(
-                By.CSS_SELECTOR, "#printArea div.panel.panel-generic"
-            )
-            if not blocks:
-                blocks = self.driver.find_elements(By.CSS_SELECTOR, "section")
+            # NOW WE WILL FIRST SELECT ALL SECTIONS LIKE HEADER LINKS, HEADER INFO etc
+            sections = self.driver.find_elements("section")
+            if sections:
+                for section in sections:
+                    # WE WILL GET SECTION NAMES SO THAT WE CAN SKIP HEADER INFO AND HEADER LINKS SECTIONS
+                    section_name = (section.get_attribute(
+                        "aria-label") or "").strip()
+                    print(f"{section_name}")
 
-            for section in blocks:
-                section_name = self._washington_panel_title(section)
-                print(f"{section_name}")
-                if not section_name:
-                    continue
-                sectionName = section_name.strip().lower()
-                if sectionName in ("header links", "header info"):
-                    continue
-                try:
-                    if "property owner" in sectionName:
-                        self._extract_property_owner(section)
-                    elif "property information" in sectionName or sectionName == "property info":
-                        self._extract_property_info(section)
-                    elif "extended legal" in sectionName:
-                        self._extract_extended_legal(section)
-                    elif "estimated taxes" in sectionName or (
-                        "taxes" in sectionName and "reappraisal" not in sectionName
-                    ):
-                        self._extract_taxes(section)
-                    elif "market and assessed" in sectionName:
-                        self._extract_market_and_assessed_values(section)
-                    elif "commercial" in sectionName and "card" in sectionName:
-                        self._extract_commercial_card(section)
-                    elif "reappraisal" in sectionName:
-                        self._extract_reappraisal_value_history(section)
-                    elif sectionName == "land":
-                        self._extract_land(section)
-                    elif "deed transfer" in sectionName:
-                        self._extract_deed_transfers(section)
-                except Exception as section_err:
-                    print(f"Section parse error ({section_name}): {section_err}")
+                    # WE WILL JUST DONT DO ANYTHING IF SECTION NAMES ARE HEADER LINKS AND HEADER INFO
+                    if section_name == "Header Links" or section_name == "Header Info":
+                        continue
+                    else:
+                        try:
+                            if section_name == "Property Owner":
+                                self._extract_property_owner(section)
+
+                            if section_name == "Property Info":
+                                self._extract_property_info(section)
+
+                            if section_name == "Extended Legal":
+                                self._extract_extended_legal(section)
+
+                            if section_name == "Estimated Taxes and Homestead Credit":
+                                self._extract_taxes(section)
+
+                            if section_name == "Market and Assessed Values":
+                                self._extract_market_and_assessed_values(
+                                    section)
+
+                            if section_name == "Commercial Card":
+                                self._extract_commercial_card(section)
+
+                            if section_name == "Reappraisal Value History":
+                                self._extract_reappraisal_value_history(
+                                    section)
+
+                            if section_name == "Land":
+                                self._extract_land(section)
+
+                            if section_name == "Deed Transfer":
+                                self._extract_deed_transfers(section)
+                        except Exception as section_err:
+                            print(
+                                f"Section parse error ({section_name}): {section_err}"
+                            )
 
         except Exception as e:
             print(f"Washington detail parse error: {e}")
@@ -549,11 +533,7 @@ class CountyAssessorScraperStealth:
     def _extract_taxes(self, section):
         taxes = TaxesDTO()
 
-        note_el = section.query_selector("span#tax-note")
-        if not note_el:
-            note_el = section.query_selector('span[role="note"]')
-        if not note_el:
-            note_el = section.query_selector("span.panel-note")
+        note_el = section.query_selector('span[role="note"]')
         if note_el:
             taxes.note = note_el.text.strip()
 
@@ -737,21 +717,7 @@ class CountyAssessorScraperStealth:
         rows = table.query_selector_all("tbody tr")
         for row in rows:
             tds = row.query_selector_all("td")
-            # New layout inserts File Date column after Deed Date (11+ data cells).
-            if len(tds) >= 11:
-                deed = DeedTransferDTO(
-                    deed_date=tds[1].text.strip(),
-                    book=tds[3].text.strip(),
-                    page=tds[4].text.strip(),
-                    deed_type=tds[5].text.strip(),
-                    stamps=tds[6].text.strip(),
-                    est_sale=tds[7].text.strip(),
-                    grantee=tds[8].text.strip(),
-                    code=tds[9].text.strip(),
-                    type=tds[10].text.strip(),
-                )
-                transfers.append(deed)
-            elif len(tds) >= 10:
+            if len(tds) >= 10:
                 deed = DeedTransferDTO(
                     deed_date=tds[1].text.strip(),
                     book=tds[2].text.strip(),

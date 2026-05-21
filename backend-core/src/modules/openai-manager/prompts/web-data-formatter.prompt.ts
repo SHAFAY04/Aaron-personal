@@ -6,7 +6,7 @@ import { ChatMessage } from '../openai-manager.dto';
  */
 export const KNOWN_FIELD_GROUPS = [
   'basicInfo',
-  // 'lastTransactionDetails',
+  'lastTransactionDetails',
   'location',
   'lotInformation',
   'zoningInformation',
@@ -40,6 +40,7 @@ You will receive:
 KNOWN FIELD GROUPS (for comparison):
 These are the recognized field groups and their fields. Compare extracted web values against DB values for these fields:
   * basicInfo: propertyType, parcelId, owner, occupancy, siteArea, buildingArea, zoning, yearBuilt, liens, judgments, county, currentMlsStatus, longitude, latitude
+  * lastTransactionDetails: date, transactionType, price, pricePerSf, seller, buyer, instrument, source, purchaseMethod
   * location: address, county, censusTract, censusBlock, legalDescription, nearbyLandmarks
   * lotInformation: lotWidth, lotDepth, frontage, elevation, floodplain
   * zoningInformation: zoningDistrict, landUse, propertyUse, frontSetback, parking, apn, propertyClass

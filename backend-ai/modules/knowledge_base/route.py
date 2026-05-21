@@ -13,6 +13,7 @@ router = SmartAPIRouter(prefix="/knowledge-base", tags=["Knowledge Base"])
 
 
 @router.post("/ingest")
+@public
 async def ingest_document(body: IngestRequest) -> Dict[str, Any]:
     """
     Ingest a document (PDF or DOCX) into the knowledge base.
@@ -50,6 +51,7 @@ async def ingest_document(body: IngestRequest) -> Dict[str, Any]:
 
 
 @router.post("/ask")
+@public
 async def ask_knowledge_base(body: AskRequest) -> Dict[str, Any]:
     """
     Query the knowledge base with a natural-language question.
@@ -73,6 +75,7 @@ async def ask_knowledge_base(body: AskRequest) -> Dict[str, Any]:
 
 
 @router.get("/documents")
+@public
 async def list_documents() -> List[Dict[str, Any]]:
     """List all documents in the knowledge base (grouped by file_id)."""
     service = KnowledgeBaseService()
@@ -80,6 +83,7 @@ async def list_documents() -> List[Dict[str, Any]]:
 
 
 @router.delete("/documents/{file_id}")
+@public
 async def delete_document(file_id: str) -> Dict[str, Any]:
     """Delete all chunks for a document from the knowledge base."""
     if not file_id.strip():
@@ -90,6 +94,7 @@ async def delete_document(file_id: str) -> Dict[str, Any]:
 
 
 @router.post("/documents/{file_id}/reingest")
+@public
 async def reingest_document(file_id: str, body: IngestRequest) -> Dict[str, Any]:
     """
     Re-ingest a document: deletes existing chunks for file_id, then

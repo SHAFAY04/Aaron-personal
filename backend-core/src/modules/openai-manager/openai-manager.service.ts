@@ -12,11 +12,7 @@ import { getOcrDataFormatterPrompt } from './prompts/ocr-data-formatter.prompt';
 import { OcrPropertyContext } from './openai-manager.dto';
 import { getPropertySwotAnalysisPrompt } from './prompts/swot-analysis.prompt';
 import { SwotDataDTO } from '../property-swot/dtos/property-swot.request.dto';
-import {
-  getWebSearchPhase1Prompt,
-  getWebSearchPhase23Prompt,
-  REQUIRED_PROPERTY_RESEARCH_SOURCES,
-} from './prompts/web-search.prompt';
+import { getWebSearchPrompt } from './prompts/web-search.prompt';
 import { getWebSearchJsonConverterPrompt } from './prompts/web-search-json-converter.prompt';
 import {
   getPropertyResearchPrompt,
@@ -26,7 +22,6 @@ import { getFreeFormWebSearchRetrievalPrompt } from './prompts/web-search-free-c
 import { getFreeFormWebSearchJsonConverterPrompt } from './prompts/web-search-free-chat-json.prompt';
 import { PropertyDetailCoreResponse } from '../property/property.response';
 import { getCoreValuesCleanedPrompt } from './prompts/core-values-cleaner.prompt';
-import axios from 'axios';
 
 /** Strip ```json fences often returned despite response_format — shared OpenAI text cleanup. */
 function stripMarkdownJsonFence(raw: string): string {
@@ -122,38 +117,28 @@ export class OpenaiManagerService {
     county: string;
     city?: string;
   }) {
-    const webSearchModel = AppEnv('OPENAI_WEB_SEARCH_MODEL', 'gpt-5-search-preview');
+    const webSearchModel = AppEnv(
+      'OPENAI_WEB_SEARCH_MODEL',
+      'gpt-5-search-api',
+    );
     const converterModel = AppEnv('OPENAI_MODEL', 'gpt-5.4');
-   
-    // --- Agent 1: Retrieval — 3 focused phases ---
-   
-    console.log('[Agent 1] Phase 1a: domains 1-5');
-    const phase1a = await this.openAICallerTextWithWebSearch({
-      model: webSearchModel,
-      messages: getWebSearchPhase1Prompt(propertyAddress, REQUIRED_PROPERTY_RESEARCH_SOURCES.slice(0, 5)),
-    });
-   
-    await new Promise<void>((resolve) => setTimeout(resolve, 10_000));
 
-    console.log('[Agent 1] Phase 1b: domains 6-10');
-    const phase1b = await this.openAICallerTextWithWebSearch({
+    // --- Agent 1: Retrieval ---
+    // Web-search model browses live sources and returns plain-text findings.
+    const retrievalMsgs = getWebSearchPrompt(propertyAddress);
+    const retrievalResponse = await this.client.chat.completions.create({
       model: webSearchModel,
-      messages: getWebSearchPhase1Prompt(propertyAddress, REQUIRED_PROPERTY_RESEARCH_SOURCES.slice(5)),
+      messages: retrievalMsgs,
     });
-   
-    await new Promise<void>((resolve) => setTimeout(resolve, 10_000));
+    const rawResearchText =
+      retrievalResponse.choices[0].message?.content?.trim() || '';
+    this.logger.debug(
+      `Property web search retrieval length=${rawResearchText.length} chars`,
+    );
 
-    console.log('[Agent 1] Phase 2/3: discovery + external sources');
-    const phase23 = await this.openAICallerTextWithWebSearch({
-      model: webSearchModel,
-      messages: getWebSearchPhase23Prompt(propertyAddress),
-    });
-   
-    const rawResearchText = [phase1a, phase1b, phase23].join('\n\n');
-   
-    console.log('[Agent 1] Raw research text:', rawResearchText);
-   
-    // --- Agent 2: JSON Conversion (unchanged) ---
+    // --- Agent 2: JSON Conversion ---
+    // Standard model receives the plain-text findings and serialises them to
+    // the schema. response_format: json_object guarantees valid JSON output.
     const converterMsgs = getWebSearchJsonConverterPrompt(rawResearchText);
     const converterResponse = await this.client.chat.completions.create({
       model: converterModel,
@@ -161,12 +146,14 @@ export class OpenaiManagerService {
       response_format: { type: 'json_object' },
       temperature: 0.0,
     });
-    const jsonText = converterResponse.choices[0].message?.content?.trim() || '{}';
-   
+    const jsonText = stripMarkdownJsonFence(
+      converterResponse.choices[0].message?.content?.trim() || '{}',
+    );
+
     try {
       return JSON.parse(jsonText) as Record<string, any>;
     } catch (err) {
-      console.error('[Agent 2] JSON parse error:', err);
+      this.logger.warn('Web search JSON converter parse failed', err as Error);
       return {
         error: 'Failed to parse JSON from converter agent',
         raw_response: jsonText,
@@ -455,67 +442,6 @@ export class OpenaiManagerService {
       };
     }
   }
-  // //had to create this because we want to return markdown from prompt and dont want to parse markdown because
-  // //the tables werent rendering correctly
-  // private async openAICallerForWebSearchByChat(
-  //   payload: OpenAICallerForWebSearchRequest,
-  // ): Promise<object> {
-  //   const model = payload.model
-  //     ? payload.model
-  //     : AppEnv('OPENAI_MODEL', 'gpt-5.4');
-
-  //   try {
-  //     const response = await this.client.chat.completions.create({
-  //       model,
-  //       messages: payload.messages,
-  //       response_format: { type: 'json_object' },
-  //     });
-
-  //     const raw = stripMarkdownJsonFence(
-  //       response.choices[0].message?.content?.trim() || '',
-  //     );
-
-  //     return { response: raw };
-  //   } catch (e) {
-  //     throw new Error(e instanceof Error ? e.message : String(e));
-  //   }
-  // }
-
-  private async openAICallerTextWithWebSearch(
-    payload: OpenAICallerV2Request,
-  ): Promise<string> {
-    const model = payload.model
-      ? payload.model
-      : AppEnv('OPENAI_WEB_SEARCH_MODEL', 'gpt-5-search-api');
-
-    const makeRequest = (withTool: boolean) => {
-      const req: any = {
-        model,
-        messages: payload.messages,
-      };
-      if (withTool) {
-        req.tools = [{ type: 'web_search_preview' }];
-        req.tool_choice = 'auto';
-      }
-      return req;
-    };
-
-    let response: any;
-    try {
-      response = await this.client.chat.completions.create(makeRequest(true));
-    } catch {
-      response = await this.client.chat.completions.create(makeRequest(false));
-    }
-
-    let raw = response.choices?.[0]?.message?.content?.trim() || '';
-    if (raw.startsWith('```')) {
-      raw = raw
-        .replace(/^```(json)?/i, '')
-        .replace(/```$/, '')
-        .trim();
-    }
-    return raw;
-  }
   //had to create this because we want to return markdown from prompt and dont want to parse markdown because
   //the tables werent rendering correctly
   private async openAICallerForWebSearchByChat(
@@ -532,9 +458,33 @@ export class OpenaiManagerService {
         response_format: { type: 'json_object' },
       });
 
+      const raw = stripMarkdownJsonFence(
+        response.choices[0].message?.content?.trim() || '',
+      );
+
+      return { response: raw };
+    } catch (e) {
+      throw new Error(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async getCoreValuesCleaned(core: PropertyDetailCoreResponse) {
+    const model = AppEnv('OPENAI_MODEL', 'gpt-5.4');
+    const temperature = 0.2;
+    const msgs = getCoreValuesCleanedPrompt(
+      core
+    );
+
+    try {
+      const response = await this.client.chat.completions.create({
+        model,
+        messages: msgs,
+        temperature,
+      });
+
       let raw = response.choices[0].message?.content?.trim() || '';
 
-      // Strip ``` fences if any
+      // ---- Strip ``` or ```json fences ----
       if (raw.startsWith('```')) {
         raw = raw
           .replace(/^```(json)?/i, '')
@@ -542,53 +492,22 @@ export class OpenaiManagerService {
           .trim();
       }
 
-      // Just return it as-is, no JSON.parse needed
-      return { response: raw };
-    } catch (e) {
-      throw new Error(e instanceof Error ? e.message : String(e));
-    }
-  }
-
-  async getCoreValuesCleaned(core:PropertyDetailCoreResponse) {
-    const model =  AppEnv('OPENAI_MODEL', 'gpt-5.4');
-    const temperature = 0.2;
-    const msgs = getCoreValuesCleanedPrompt(
-      core
-    );
-
-  try {
-    const response = await this.client.chat.completions.create({
-      model,
-      messages: msgs,
-      temperature,
-    });
-
-    let raw = response.choices[0].message?.content?.trim() || '';
-
-    // ---- Strip ``` or ```json fences ----
-    if (raw.startsWith('```')) {
-      raw = raw
-        .replace(/^```(json)?/i, '')
-        .replace(/```$/, '')
-        .trim();
-    }
-
-    // ---- Try to parse JSON ----
-    try {
-      return JSON.parse(raw);
-    } catch (err) {
-      console.error('JSON parse error:', err);
+      // ---- Try to parse JSON ----
+      try {
+        return JSON.parse(raw);
+      } catch (err) {
+        console.error('JSON parse error:', err);
+        return {
+          error: 'Failed to parse JSON',
+          raw_response: raw,
+        };
+      }
+    } catch (error: any) {
+      console.error('OpenAI API error:', error);
       return {
-        error: 'Failed to parse JSON',
-        raw_response: raw,
+        error: 'OpenAI API call failed',
+        details: error?.message || String(error),
       };
     }
-  } catch (error: any) {
-    console.error('OpenAI API error:', error);
-    return {
-      error: 'OpenAI API call failed',
-      details: error?.message || String(error),
-    };
-  }
   }
 }

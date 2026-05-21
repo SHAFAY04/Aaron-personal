@@ -6,7 +6,14 @@ import { DocumentListingPayload } from "./types";
 export const useGetDocumentList = (payload: DocumentListingPayload) => {
   const query = useQuery({
     queryKey: ['documentList', payload],
-    queryFn: () => getDocumentList(payload),  
+    queryFn: () => getDocumentList(payload),
+    refetchInterval: ({ state }) => {
+      const rows = (state?.data?.data ?? []) as Array<{ status?: number }>;
+      const hasInFlight = rows.some(
+        (row) => [PropertyDocumentStatusEnum.processing, PropertyDocumentStatusEnum.ready_for_processing]?.includes(row.status)
+      );
+      return hasInFlight ? 5000 : false;
+    },
   });
   const { data, isPending, isError, isSuccess, error } = query;
   return { data, isPending, isError, isSuccess, error };
@@ -15,7 +22,7 @@ export const useGetDocumentList = (payload: DocumentListingPayload) => {
 export const useGetDocument = (documentId: number) => {
   const query = useQuery({
     queryKey: ['document', documentId],
-    queryFn: () => getDocument(documentId),  
+    queryFn: () => getDocument(documentId),
   });
   const { data, isPending, isError, isSuccess, error } = query;
   return { data, isPending, isError, isSuccess, error };

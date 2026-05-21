@@ -322,14 +322,14 @@ class BentonScraperStealth:
         print(f"{'='*80}\n")
 
         # MANDATORY: Always browse random sites for Benton County (ENHANCED)
-        print("⚠ BENTON COUNTY has VERY STRICT bot detection")
-        print("🤖 Deploying MAXIMUM anti-bot measures...\n")
-        print("📋 Phase 1: Building browsing history (this may take 1-2 minutes)...")
+        # print("⚠ BENTON COUNTY has VERY STRICT bot detection")
+        # print("🤖 Deploying MAXIMUM anti-bot measures...\n")
+        # print("📋 Phase 1: Building browsing history (this may take 1-2 minutes)...")
         # self.browse_random_sites(num_sites=random.randint(4, 6))  # More sites = better
 
         # Add longer delay before accessing target site
-        print("\n📋 Phase 2: Transitioning to assessor website...")
-        print("   (Waiting 10-15 seconds to appear as normal user)...")
+        print("\n📋 Phase 1: Transitioning to assessor website...")
+        # print("   (Waiting 10-15 seconds to appear as normal user)...")
         # self._human_delay(10, 15)  # Critical delay
 
         try:

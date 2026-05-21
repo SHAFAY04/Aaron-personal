@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ConflictingField, PropertyField, PropertyFieldSection, TransactionRecord } from "@/types";
 import { PropertyViewSectionEnum } from "@/constants/enums";
-import { AddCustomFieldDialog, ChainOfTitleDialog, CustomFieldsDrawer, DynamicTableRowDialog, GridSection, TextSection } from "@/pages/properties/components";
+import { AddCustomFieldDialog, ChainOfTitleDialog, CustomFieldsDrawer, GridSection, TextSection } from "@/pages/properties/components";
 import { DynamicTableSection, ChainOfTitleSection } from "./TableSections";
 import { Button, ConfirmDialog } from "@/components/ui";
 import { useAddCustomField } from "@/modules/property-detail/queries";
@@ -111,7 +111,7 @@ function PropertyDetailTab({
   }>({ type: null, value: "" });
 
   const [dialog, setDialog] = useState<{
-    type: "deleteField" | "deleteRow" | "deleteSection" | "chainOfTitle" | "dynamicTableRow" | "customFieldDrawer" | "customFieldForm" | "duplicateField" | null;
+    type: "deleteField" | "deleteRow" | "deleteSection" | "chainOfTitle" | "customFieldDrawer" | "customFieldForm" | "duplicateField" | null;
     data?: any;
   }>({ type: null });
 
@@ -640,25 +640,6 @@ function PropertyDetailTab({
             handleSaveChainOfTitle(
               dialog.data.sectionId,
               row,
-              dialog.data.mode,
-              dialog.data.index,
-            );
-          }}
-        />
-      )}
-
-      {dialog.type === "dynamicTableRow" && (
-        <DynamicTableRowDialog
-          open={true}
-          onOpenChange={closeDialog}
-          mode={dialog.data?.mode ?? "add"}
-          rowData={dialog.data?.row ?? {}}
-          columns={dialog.data?.columns ?? []}
-          sectionName={dialog.data?.sectionName}
-          onSave={(row) => {
-            handleSaveChainOfTitle(
-              dialog.data.sectionId,
-              row as unknown as TransactionRecord,
               dialog.data.mode,
               dialog.data.index,
             );

@@ -22,8 +22,15 @@ import { ClientModule } from './modules/client/client.module';
 import { PropertyReportDocumentModule } from './modules/property-report-document/property-report-document.module';
 import { PropertyMarketContextDocumentModule } from './modules/market-context-document/property-market-context-document.module';
 import { WebsearchModule } from './modules/websearch/websearch.module';
+import { BullmqModule } from './modules/bullmq/bullmq.module';
+import { BullModule } from '@nestjs/bullmq';
+import { BullBoardModule } from '@bull-board/nestjs';
+import { AppEnv } from './helpers/env.helper';
+import { ExpressAdapter } from '@bull-board/express';
+import basicAuth from 'express-basic-auth';
 import { DashboardStatsModule } from './modules/dashboard-stats/dashboard-stats.module';
 import { PropertyMapModule } from './modules/property-map/property-map.module';
+
 
 @Module({
   imports: [
@@ -47,6 +54,32 @@ import { PropertyMapModule } from './modules/property-map/property-map.module';
     PropertyReportDocumentModule,
     PropertyMarketContextDocumentModule,
     WebsearchModule,
+    BullModule.forRoot({
+      connection: {
+        host: AppEnv('REDIS_HOST', 'localhost'),
+        port: AppEnv('REDIS_PORT', 6379),
+      },
+    }),
+    BullmqModule,
+BullBoardModule.forRootAsync({
+  useFactory: () => {
+    const user = process.env.BULL_BOARD_USER || 'admin';
+    const pass = process.env.BULL_BOARD_PASSWORD || 'admin';
+
+    return {
+      route: '/queues',
+      adapter: ExpressAdapter,
+      middleware: [
+        basicAuth({
+          users: {
+            [user]: pass,
+          },
+          challenge: true,
+        }),
+      ],
+    };
+  },
+}),
     DashboardStatsModule,
     PropertyMapModule,
   ],

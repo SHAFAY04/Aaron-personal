@@ -229,6 +229,20 @@ const PARAMS_RESOLVE_ALL_CONFLICTS: Parameter[] = [
   },
 ];
 
+const PARAMS_RESOLVE_ALL_CONFLICTS_BY_SOURCE: Parameter[] = [
+  {
+    name: "source",
+    type: "string",
+    description:
+      'The single source to use for resolving EVERY unresolved conflict. ' +
+      'Must be one of: "database", "web", "document". ' +
+      'Use this whenever the user asks to resolve all conflicts using one source ' +
+      '(e.g. "resolve all using database", "use web values for everything", ' +
+      '"keep the database values"). Do NOT ask the user for per-field values in that case.',
+    required: true,
+  },
+];
+
 const PARAMS_DISCARD_CONFLICT: Parameter[] = [
   {
     name: "fieldName",
@@ -912,7 +926,10 @@ export function usePropertyCopilotActions(
   registerApprovalAction<{ resolutions: Record<string, string> }>({
     name: "resolveAllConflicts",
     description:
-      "Resolve all data conflicts at once. Provide an object where keys are field names/keys that have conflicts and values are the resolution values to apply.",
+      "Resolve all data conflicts at once when the user has specified explicit per-field values. " +
+      "Provide an object where keys are field names/keys that have conflicts and values are the resolution values to apply. " +
+      "Do NOT use this action when the user wants to resolve everything using a single source (database / web / document); " +
+      "use `resolveAllConflictsBySource` for that case instead.",
     parameters: PARAMS_RESOLVE_ALL_CONFLICTS,
     title: "Confirm resolve all conflicts",
     prompt: "Resolve all conflicts with the provided values?",
@@ -947,6 +964,36 @@ export function usePropertyCopilotActions(
     execute({ resolutions }) {
       actionsRef.current.onSetActiveTab("conflicts");
       actionsRef.current.onResolveAllConflicts?.(resolutions);
+    },
+  });
+
+  registerApprovalAction<{ source: string }>({
+    name: "resolveAllConflictsBySource",
+    description:
+      "Resolve every unresolved data conflict by picking the same source for all of them. " +
+      'Use this whenever the user asks to resolve all conflicts using one source — e.g. ' +
+      '"resolve all using database", "use web values for all", "keep document values for everything". ' +
+      "Do NOT ask the user for per-field values in that case; just call this action with the source.",
+    parameters: PARAMS_RESOLVE_ALL_CONFLICTS_BY_SOURCE,
+    title: "Confirm resolve all conflicts by source",
+    prompt: "Resolve all conflicts using the selected source?",
+    approvedResponse: "Resolved all conflicts using the requested source.",
+    rejectedResponse: "Action rejected. No changes were made.",
+    prepare(raw) {
+      actionsRef.current.onSetActiveTab("conflicts");
+      const hasConflicts = webSearchOptsRef.current?.hasConflicts?.() ?? false;
+      if (!hasConflicts) return { error: "No conflicts found for this property." };
+
+      const normalized = String(raw.source ?? "").trim().toLowerCase();
+      const validSources = ["database", "web", "document"];
+      if (!validSources.includes(normalized)) {
+        return { error: 'Invalid source. Use "database", "web", or "document".' };
+      }
+      return { args: { source: normalized } };
+    },
+    execute({ source }) {
+      actionsRef.current.onSetActiveTab("conflicts");
+      actionsRef.current.onResolveAllConflictsBySource?.(source);
     },
   });
 

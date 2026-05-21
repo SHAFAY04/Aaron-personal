@@ -74,3 +74,10 @@ export const PropertyViewSectionLabels: Record<PropertyViewSectionEnum, string> 
   [PropertyViewSectionEnum.permittedLandUses]: "Permitted Land Uses",
   [PropertyViewSectionEnum.developmentControls]: "Development Controls",
 };
+
+export enum GetPropertyDetailStatusEnum {
+  active = 10,
+  fetching = 20,
+  failed = 30,
+  inactive = 40,
+}

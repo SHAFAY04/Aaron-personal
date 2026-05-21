@@ -10,8 +10,8 @@ import { PropertyDetailActions } from './types';
 import { CopilotSidebarHeader } from './components/CopilotSidebarHeader';
 import CopilotApprovalCard from './components/CopilotApprovalCard';
 import ChatIconButton from '@/components/ui/ChatIconButton';
-import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
-import { ALLOWED_DOC_EXTENSIONS, chainConflictHasMeaningfulRows, isChainOfTitleConflict } from '@/lib/helper';
+import { type ChangeEvent, useCallback, useRef, useState } from "react";
+import { ALLOWED_DOC_EXTENSIONS } from '@/lib/helper';
 import { getMediaTypeForFile } from '@/lib/helper';
 import { toast } from 'react-toastify';
 import { EnhancedAssistantMessage, EnhancedUserMessage } from "./components/CopilotMessages";
@@ -30,22 +30,9 @@ import { PropertyCopilotRenderMessage } from "./components/PropertyCopilotRender
 // Defining these outside prevents new references on every parent render,
 // which would cause CopilotKit to remount their slots and trigger infinite loops.
 
-const StableButton = () => {
-  const { open, setOpen } = useChatContext();
-  return <ChatIconButton open={open} onClick={() => setOpen(!open)} />
-};
-
-function SetOpenBridge({ 
-  onSetOpen 
-}: Readonly<{ onSetOpen: (fn: (open: boolean) => void) => void }>) {
-  const { setOpen } = useChatContext();
-  
-  useEffect(() => {
-    onSetOpen(() => setOpen);  // double-arrow again: pass fn, not call result
-  }, [setOpen, onSetOpen]);
-  
-  return null;
-}
+const StableButton = ({ onClick }: { onClick: () => void }) => (
+  <ChatIconButton onClick={onClick} />
+);
 
 const StableWindow = ({ children }: WindowProps) => {
   const { open } = useChatContext();
@@ -61,12 +48,7 @@ const hasGeneratedSwotContent = (value: SWOTAnalysis | null) =>
   Boolean(value && ["strengths", "weaknesses", "opportunities", "threats"].some((key) => ((value as any)?.[key] ?? []).length > 0));
 
 const hasUnresolvedConflicts = (value: unknown[]) =>
-  Array.isArray(value) &&
-  value.some((item) => {
-    if ((item as { isResolved?: boolean })?.isResolved) return false;
-    if (isChainOfTitleConflict(item) && !chainConflictHasMeaningfulRows(item)) return false;
-    return true;
-  });
+  Array.isArray(value) && value.some((item) => !(item as { isResolved?: boolean })?.isResolved);
 
 const PROPERTY_COPILOT_INSTRUCTIONS = `
 You are a real-estate intelligence assistant for a commercial property platform.
@@ -98,6 +80,11 @@ You are a real-estate intelligence assistant for a commercial property platform.
 - Use \`addCustomField\` immediately when the user asks to add a custom field. Do not ask follow-up questions first; the approved action opens the Add Custom Field dialog with whatever name/value context you already have.
 - Use \`editCustomField\` to update an existing custom field value.
 - Do not open the custom field drawer unless explicitly requested.
+
+**Conflict resolution rules:**
+- When the user asks to resolve **all** conflicts using a **single source** (e.g. "resolve all conflicts using database", "use web values for everything", "keep the database values", "use document values for all"), call \`resolveAllConflictsBySource\` with \`source\` set to "database" / "web" / "document". Do NOT ask the user which value to use for each field — the source already implies the value for every conflict.
+- Only call \`resolveAllConflicts\` when the user has explicitly listed per-field values to apply.
+- Use \`resolveConflict\` for a single named field with a specific value.
 
 Guidelines:
 - To modify field values, add custom fields, regenerate data, or generate SWOT — always use the provided action tools.
@@ -163,8 +150,7 @@ export function PropertyCopilotPopup({
     setComposerLoading(loading);
   }, []);
 
-  const [chatOpen, setChatOpen] = useState<(open: boolean) => void>(() => () => {}
-);
+  const [chatOpen, setChatOpen] = useState(false);
 
   /** Shared with CopilotPropertyProvider so runtime requests send X-Landwise-Copilot-Mode. */
   const { webSearchEnabled, setWebSearchEnabled } = useCopilotComposerMode();
@@ -193,7 +179,7 @@ export function PropertyCopilotPopup({
   const pendingApprovalRef = useRef<PropertyCopilotApprovalRequest | null>(null);
   pendingApprovalRef.current = pendingApproval;
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { sendMessage, reset: resetChat } = useCopilotChatInternal();
+  const { sendMessage, reset } = useCopilotChatInternal();
 
   const [assistantActivity, setAssistantActivity] = useState<ComposerActivityPayload>({
     text: null,
@@ -212,14 +198,12 @@ export function PropertyCopilotPopup({
   // ── Stable callbacks ───────────────────────────────────────────────────────
 
   const handleReset = useCallback(() => {
-    // Clear messages in CopilotKit provider (single reset call)
-    resetChat();
-    // Clear UI state
+    composerRef.current?.reset();
     setUploadedMedia([]);
     setUploadSuccessHint(null);
     setPendingApproval(null);
     setWebSearchEnabled(false);
-  }, [resetChat, setWebSearchEnabled]);
+  }, [setWebSearchEnabled]);
 
   const handleMediaUpload = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -352,7 +336,8 @@ export function PropertyCopilotPopup({
     setUploadedMedia(next);
   }, []);
 
-  const handleClose = useCallback(() => {chatOpen(false)}, [chatOpen]);
+  const handleClose = useCallback(() => setChatOpen(false), []);
+  const handleSetOpen = useCallback((open: boolean) => { if (!open) setChatOpen(false); }, []);
 
   const onApprovalRequest = useCallback((request: PropertyCopilotApprovalRequest) => {
     setPendingApproval(request);
@@ -408,15 +393,12 @@ export function PropertyCopilotPopup({
    */
   const HeaderWrapper = useCallback(
     () => (
-      <>
-        <SetOpenBridge onSetOpen={setChatOpen} />
-        <CopilotSidebarHeader
-          fileInputRef={fileInputRef}
-          onMediaUpload={handleMediaUpload}
-          onReset={handleReset}
-          onClose={handleClose}
-        />
-      </>
+      <CopilotSidebarHeader
+        fileInputRef={fileInputRef}
+        onMediaUpload={handleMediaUpload}
+        onReset={handleReset}
+        onClose={handleClose}
+      />
     ),
     [handleMediaUpload, handleReset, handleClose],
   );
@@ -518,16 +500,19 @@ export function PropertyCopilotPopup({
   const copilotInstructions = PROPERTY_COPILOT_INSTRUCTIONS;
 
   // ── Render ─────────────────────────────────────────────────────────────────
+
+  if (!chatOpen) return <ChatIconButton onClick={() => setChatOpen(true)} />;
+
   return (
     <CopilotKitSidebar
-      key="property-copilot-sidebar"
       className="propertyCopilotSidebar"
       labels={{
         title: "Landwise NWA Assistant",
         initial:
           "Ask about this listing, or search uploaded market documents (any market or topic). Toggle Web Search for live intel.",
       }}
-      defaultOpen={false}
+      defaultOpen={chatOpen}
+      onSetOpen={handleSetOpen}
       clickOutsideToClose={false}
       Header={HeaderWrapper}
       Input={InputWrapper}

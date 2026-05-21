@@ -28,6 +28,7 @@ import { PropertyComparableModule } from '../property-comparable/property-compar
 import { PropertyReportModule } from '../property-report/property-report.module';
 import { WebsearchModule } from '../websearch/websearch.module';
 import { OpenaiManagerModule } from '../openai-manager/openai-manager.module';
+import { BullmqModule } from '../bullmq/bullmq.module';
 
 @Module({
   imports: [
@@ -57,7 +58,8 @@ import { OpenaiManagerModule } from '../openai-manager/openai-manager.module';
     PropertyComparableModule,
     PropertyReportModule,
     WebsearchModule,
-    OpenaiManagerModule
+    OpenaiManagerModule,
+    BullmqModule
   ],
   controllers: [PropertyController],
   providers: [PropertyService],

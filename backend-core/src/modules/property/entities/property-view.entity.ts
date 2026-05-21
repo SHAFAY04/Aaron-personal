@@ -11,6 +11,7 @@ import {
   PropertyWebDataMap,
 } from '../dtos/property-view-tagged.dto';
 import { PropertyModel } from './property.entity';
+import { ExternalInfoStatusEnum } from './property-external-info.entity';
 
 /**
  * JSONB payload for `property_view.data`.
@@ -23,6 +24,10 @@ export interface PropertyViewData {
   documentData?: Record<string, DocumentDataBlockDto>;
   conflicts?: ConflictsResult;
   comparableListing?: ComparablePropertyResponse[];
+  isAssessorDataFetched?: boolean;
+  isWebDataFetched?: boolean;
+  assessorStatus?: ExternalInfoStatusEnum;
+  webSearchStatus?: ExternalInfoStatusEnum;
 }
 
 @Entity(RepositoryConstants.PropertyView.alias)

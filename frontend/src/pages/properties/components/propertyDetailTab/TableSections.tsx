@@ -65,11 +65,9 @@ export function DynamicTableSection({
           label: 'Edit row',
           icon: <Edit2 className="w-3.5 h-3.5 text-forest-420" />,
           onClick: (_row: any, index: number) =>
-            onOpenDialog('dynamicTableRow', {
+            onOpenDialog('chainOfTitle', {
               mode: 'edit',
               sectionId: section.id,
-              sectionName: section.name,
-              columns: columnKeys,
               index,
               row: rows[index] ?? {},
             }),
@@ -148,12 +146,10 @@ export function DynamicTableSection({
           <Button
             variant="primary"
             onClick={() =>
-              onOpenDialog('dynamicTableRow', {
+              onOpenDialog('chainOfTitle', {
                 mode: 'add',
                 sectionId: section.id,
-                sectionName: section.name,
-                columns: columnKeys,
-                row: Object.fromEntries(columnKeys.map((key) => [key, ''])),
+                row: EMPTY_CHAIN_ROW,
               })
             }
             className="p-2 rounded"

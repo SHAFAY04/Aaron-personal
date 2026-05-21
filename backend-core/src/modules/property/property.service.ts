@@ -21,7 +21,6 @@ import { PreciselyService } from '../precisely/precisely.service';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, IsNull, Repository } from 'typeorm';
-import axios, { options } from 'axios';
 import { PropertyModel } from './entities/property.entity';
 import {
   MapToParcelBoundaryModel,
@@ -66,7 +65,6 @@ import { LotInfoModel } from './entities/lot-info.entity';
 import { OwnerInfoModel } from './entities/owner-info.entity';
 import { PropertyInfoModel } from './entities/property-info.entity';
 import { TaxInfoModel } from './entities/tax-info.entity';
-import { AppEnv } from 'src/helpers/env.helper';
 import {
   ExternalInfoModel,
   ExternalInfoStatusEnum,
@@ -74,14 +72,9 @@ import {
 } from './entities/property-external-info.entity';
 import { PropertyViewModel } from './entities/property-view.entity';
 import { cleanObject, dummyRawScrapedDataObj } from 'src/helpers/util.helper';
-import {
-  mapWashingtonScraperData,
-  mapBentonScraperData,
-} from 'src/helpers/scraper-mappers';
 import { ensurePropertyDetailCoreLayout } from 'src/helpers/property-detail-core-layout.helper';
 import {
   buildAssessorWebDataEnvelope,
-  extractSourceUrlFromScraperPayload,
   getChainEntries,
   setChainEntries,
   wrapCoreWithDatabaseReferences,
@@ -101,11 +94,32 @@ import {
 import { ListingResponse } from '../base/base.response';
 import { computeHasConflictsFromPropertyViewData } from 'src/helpers/property-view-conflicts.helper';
 import { ComparableListingByPropertyRequest } from '../property-comparable/dtos/property-comparable.request.dto';
-import { WebsearchService } from '../websearch/websearch.service';
 import { mapParcelBoundaryMapDetails } from 'src/helpers/mappers/report-data-map.mapper';
 import { ParcelBoundaryMapDetailsDto } from 'src/dtos/parcel-boundary-map.dto';
 import { OpenaiManagerService } from '../openai-manager/openai-manager.service';
 import { deleteByPath } from 'src/helpers/delete-by-path';
+import { BullmqService } from '../bullmq/bullmq.service';
+
+const EXTERNAL_INFO_STATUS_VALUES = new Set<number>([
+  ExternalInfoStatusEnum.active,
+  ExternalInfoStatusEnum.fetching,
+  ExternalInfoStatusEnum.failed,
+  ExternalInfoStatusEnum.inactive,
+]);
+
+function webSearchStatusFromPayload(viewPayload: Record<string, any>): ExternalInfoStatusEnum {
+  const raw = viewPayload.webSearchStatus;
+  if (
+    typeof raw === 'number' &&
+    EXTERNAL_INFO_STATUS_VALUES.has(raw)
+  ) {
+    return raw as ExternalInfoStatusEnum;
+  }
+  if (viewPayload.isWebDataFetched === true) {
+    return ExternalInfoStatusEnum.active;
+  }
+  return ExternalInfoStatusEnum.inactive;
+}
 
 function webAssessorConflictReference(
   sourceUrl: string | null | undefined,
@@ -129,8 +143,8 @@ export class PropertyService {
     private readonly _propertyHelperService: PropertyHelperService,
     private readonly _propertyComparableService: PropertyComparableService,
     private readonly _propertyReportService: PropertyReportService,
-    private readonly _websearchService: WebsearchService,
     private readonly _openAiManagerService: OpenaiManagerService,
+    private readonly _bullmqService: BullmqService,
 
     @InjectRepository(PropertyModel)
     private _propertyModelRepository: Repository<PropertyModel>,
@@ -207,16 +221,27 @@ export class PropertyService {
       );
     }
 
-    //cached property view pe we will never run that prompt.
+    const scraper = await this._externalInfoModelRepository.findOne({
+      where: { propertyId, sourceType: SourceTypeEnum.scraper },
+    });
+    const assessorStatus =
+      scraper?.status ?? ExternalInfoStatusEnum.inactive;
+    const webSearchStatus = webSearchStatusFromPayload(viewPayload);
 
     return {
       propertyId,
-      data: { ...viewPayload },
+      data: {
+        ...viewPayload,
+        assessorStatus,
+        webSearchStatus,
+      },
       id: undefined,
       realestatePropertyId: undefined,
       isComparableFetched: propertyView.isComparableFetched ?? false,
       isAssessorDataFetched: viewPayload.isAssessorDataFetched ?? false,
       isWebDataFetched: viewPayload.isWebDataFetched ?? false,
+      assessorStatus,
+      webSearchStatus,
     };
   }
 
@@ -279,15 +304,28 @@ export class PropertyService {
       }
       // Comparable listing is on-demand via /property-comparable/comparable-listing only.
 
-      //THIS ONE WOULD PROPBABLY NEVER WORK SINCE WE HAVE THIS NEW METHOD GETPROPERTYVIEWDETAILS FOR CACHED PROPERTY VIEW/
+      const scraper = await this._externalInfoModelRepository.findOne({
+        where: { propertyId, sourceType: SourceTypeEnum.scraper },
+      });
+      const assessorStatus =
+        scraper?.status ?? ExternalInfoStatusEnum.inactive;
+      const webSearchStatus = webSearchStatusFromPayload(viewPayload);
+
       return {
         propertyId,
-        data: { ...viewPayload, polygon: new ParcelBoundaryMapDetailsDto() },
+        data: {
+          ...viewPayload,
+          polygon: new ParcelBoundaryMapDetailsDto(),
+          assessorStatus,
+          webSearchStatus,
+        },
         id: undefined,
         realestatePropertyId: undefined,
         isComparableFetched: propertyView.isComparableFetched ?? false,
         isAssessorDataFetched: viewPayload.isAssessorDataFetched ?? false,
         isWebDataFetched: viewPayload.isWebDataFetched ?? false,
+        assessorStatus,
+        webSearchStatus,
       };
     }
 
@@ -332,9 +370,11 @@ export class PropertyService {
       response.isComparableFetched = false;
     }
 
+    //putting this here because i need to return a assessor status based on if the scraped is enqueued or not
+    let doScraping = true;
     if (payload.includeAssessorData) {
       response.isAssessorDataFetched = false;
-      let doScraping = true;
+      
       let externalInfo: ExternalInfoModel | null = null;
 
       try {
@@ -451,116 +491,29 @@ export class PropertyService {
             console.warn('Missing county or APN for web data scraping');
             response.webData = {};
             response.conflicts = { fields: [] };
+            response.isAssessorDataFetched = false;
+            externalInfo.status = ExternalInfoStatusEnum.failed;
+            externalInfo.sourceUrl = null;
+            await this._externalInfoModelRepository.save(externalInfo);
           } else {
-            const scraperBaseUrl = AppEnv(
-              'BACKEND_AI_BASE_URL',
-              'http://localhost:8000',
+
+            //calling our ScraperProcessor here so it can do it behind the scenes
+            //so that we dont have an API blocker.
+            await this._bullmqService.enqueueBackendAiScraperCall(
+              propertyId,
+              county,
+              String(apn),
             );
-            const scraperUrl = `${scraperBaseUrl}/scrapper-tool/scrape-${encodeURIComponent(county)}/${encodeURIComponent(apn)}`;
-            let x_api_key = AppEnv('X_API_KEY', '').trim();
-            console.log('Initiating scraper request to:', scraperUrl);
-            const scraperResponse = await axios.get(scraperUrl, {
-              headers: {
-                'x-api-key': x_api_key,
-                'ngrok-skip-browser-warning': true,
-              },
-              timeout: 5 * 60 * 1000, // 5 minutes
-            });
 
-            const rawScrapedDataObj = scraperResponse.data;
-
-            const webDataResult =
-              county === 'washington'
-                ? mapWashingtonScraperData(rawScrapedDataObj)
-                : county === 'benton'
-                  ? mapBentonScraperData(rawScrapedDataObj)
-                  : null;
-
-            if (!webDataResult) {
-              console.warn(
-                `No deterministic mapper for county "${county}", skipping web data`,
-              );
-              response.webData = {};
-              response.conflicts = { fields: [] };
-              externalInfo.status = ExternalInfoStatusEnum.failed;
-              externalInfo.data = {};
-              externalInfo.sourceUrl = null;
-              await this._externalInfoModelRepository.save(externalInfo);
-            } else {
-              externalInfo.status = ExternalInfoStatusEnum.active;
-              externalInfo.data = webDataResult;
-              externalInfo.rawData = rawScrapedDataObj;
-              externalInfo.sourceUrl =
-                extractSourceUrlFromScraperPayload(rawScrapedDataObj);
-
-              // Scraper overflow only (flat key/value). Not PropertyWebDataMap until includeWebData wraps it (see below).
-              response.webData = (webDataResult.webData ?? {}) as Record<
-                string,
-                unknown
-              >;
-
-              const sources: TaggedSource[] = [
-                { tag: 'Database', data: response },
-                {
-                  tag: 'Web',
-                  data: webDataResult,
-                  sourceReference: webAssessorConflictReference(
-                    externalInfo.sourceUrl,
-                  ),
-                },
-              ];
-              const chainSources: TaggedChainSource[] = [
-                {
-                  tag: 'Database',
-                  chain: getChainEntries(response.core?.chainOfTitle),
-                },
-                {
-                  tag: 'Assessor',
-                  chain: getChainEntries(webDataResult.core?.chainOfTitle),
-                  sourceReference: webAssessorConflictReference(
-                    externalInfo.sourceUrl,
-                  ),
-                },
-              ];
-
-              const fieldConflicts = detectMultiSourceFieldConflicts(sources);
-              applyNonConflictingValues(response, sources, fieldConflicts);
-              const chainConflictFound = hasAnyChainConflict(chainSources);
-              if (!chainConflictFound) {
-                const mergedChain = mergePrimaryChainFromSources(
-                  toPlainChainEntries(chainSources[0].chain),
-                  chainSources.slice(1),
-                );
-                setChainEntries(
-                  response.core as unknown as Record<string, unknown>,
-                  mergedChain,
-                  chainSources[1].sourceReference ??
-                    chainSources[0].sourceReference ??
-                    {},
-                );
-              } else {
-                setChainEntries(
-                  response.core as unknown as Record<string, unknown>,
-                  [],
-                  {},
-                );
-              }
-              response.conflicts = {
-                fields: fieldConflicts,
-                chainOfTitle: chainConflictFound
-                  ? buildSourceGroupedChainConflicts(chainSources)
-                  : [],
-              };
-              stripConflictingFieldsFromResponse(response, fieldConflicts);
-
-              externalInfo =
-                await this._externalInfoModelRepository.save(externalInfo);
-              response.isAssessorDataFetched =
-                externalInfo.status == ExternalInfoStatusEnum.active;
-            }
+            //setting no conflicts,no webData here because our scraperProecessor will do
+            //all the conflicts computation and merging into view logic because we dont want
+            //to block our api.
+            response.webData = {};
+            response.conflicts = { fields: [] };
+            response.isAssessorDataFetched = false;
           }
         }
-      } catch (error: any) {
+    } catch (error: any) {
         console.error(
           `Web data scraping/formatting failed for property ${propertyId}:`,
           error?.message ?? error,
@@ -578,40 +531,43 @@ export class PropertyService {
         }
       }
 
-      // Wrap the raw webData into the assessor envelope shape.
-      const assessorLink =
-        externalInfo?.status === ExternalInfoStatusEnum.active
-          ? externalInfo.sourceUrl
-          : null;
-      const wd = response.webData as unknown;
-      let flatData: Record<string, unknown> = {};
-      if (wd && typeof wd === 'object' && !Array.isArray(wd)) {
-        const map = wd as Record<string, unknown>;
-        let anyBlockShape = false;
-        for (const v of Object.values(map)) {
-          if (
-            v &&
-            typeof v === 'object' &&
-            !Array.isArray(v) &&
-            'data' in v &&
-            'reference' in v
-          ) {
-            anyBlockShape = true;
-            const d = (v as { data?: unknown }).data;
-            if (d && typeof d === 'object' && !Array.isArray(d)) {
-              Object.assign(flatData, d);
+      //keeping this here for PreExisitng cached ExternalInfo i.e scraper etc data
+      if (response.isAssessorDataFetched) {
+        // Wrap the raw webData into the assessor envelope shape.
+        const assessorLink =
+          externalInfo?.status === ExternalInfoStatusEnum.active
+            ? externalInfo.sourceUrl
+            : null;
+        const wd = response.webData as unknown;
+        let flatData: Record<string, unknown> = {};
+        if (wd && typeof wd === 'object' && !Array.isArray(wd)) {
+          const map = wd as Record<string, unknown>;
+          let anyBlockShape = false;
+          for (const v of Object.values(map)) {
+            if (
+              v &&
+              typeof v === 'object' &&
+              !Array.isArray(v) &&
+              'data' in v &&
+              'reference' in v
+            ) {
+              anyBlockShape = true;
+              const d = (v as { data?: unknown }).data;
+              if (d && typeof d === 'object' && !Array.isArray(d)) {
+                Object.assign(flatData, d);
+              }
             }
           }
+          if (!anyBlockShape) {
+            flatData = { ...map };
+          }
         }
-        if (!anyBlockShape) {
-          flatData = { ...map };
-        }
+        // PropertyWebDataMap: the literal key "assessor" is set inside buildAssessorWebDataEnvelope (property-view-reference.helper.ts).
+        (response as any).webData = buildAssessorWebDataEnvelope(
+          flatData,
+          assessorLink ?? null,
+        );
       }
-      // PropertyWebDataMap: the literal key "assessor" is set inside buildAssessorWebDataEnvelope (property-view-reference.helper.ts).
-      (response as any).webData = buildAssessorWebDataEnvelope(
-        flatData,
-        assessorLink ?? null,
-      );
     }
 
     // Re-check for an existing property_view (another request may have created
@@ -620,6 +576,22 @@ export class PropertyService {
       where: { propertyId },
     });
     const viewData = response as any;
+    if (existingView?.data && typeof existingView.data === 'object') {
+      const prev = existingView.data as Record<string, any>;
+      if (
+        viewData.webSearchStatus === undefined &&
+        prev.webSearchStatus !== undefined
+      ) {
+        viewData.webSearchStatus = prev.webSearchStatus;
+      }
+    }
+
+    const scraperForView = await this._externalInfoModelRepository.findOne({
+      where: { propertyId, sourceType: SourceTypeEnum.scraper },
+    });
+    viewData.assessorStatus =
+      scraperForView?.status ?? ExternalInfoStatusEnum.inactive;
+
     const normalizedType =
       extractNormalizedPropertyTypeFromViewPayload(viewData) ?? null;
     const hasConflicts = computeHasConflictsFromPropertyViewData(viewData);
@@ -639,30 +611,20 @@ export class PropertyService {
       });
     }
 
-    // Web-search enrichment: runs after property_view is persisted
-    // (searchPropertyDetailsOnline requires an existing property_view row)
+    // Similar to the scraper Now Web-search runs after property_view is persisted
+    // So that we have no API Blocking operations.
     if (payload.includeWebData) {
       try {
-        const updatedView =
-          await this._websearchService.searchPropertyDetailsOnline(propertyId);
-        if (updatedView?.data) {
-          const enrichedData = updatedView.data as Record<string, any>;
-          ensurePropertyDetailCoreLayout(enrichedData);
-          wrapCoreWithDatabaseReferences(
-            enrichedData.core as Record<string, unknown>,
-          );
-          return {
-            propertyId,
-            data: {
-              ...enrichedData,
-              polygon: new ParcelBoundaryMapDetailsDto(),
-            },
-            id: undefined,
-            realestatePropertyId: undefined,
-            isComparableFetched: response.isComparableFetched,
-            isAssessorDataFetched: response.isAssessorDataFetched ?? false,
-            isWebDataFetched: true,
-          };
+        await this._bullmqService.enqueueWebSearchCall(propertyId);
+        response.isWebDataFetched = false;
+        viewData.webSearchStatus = ExternalInfoStatusEnum.fetching;
+        const pvAfter = await this._propertyViewModelRepository.findOne({
+          where: { propertyId },
+        });
+        if (pvAfter) {
+          pvAfter.data = viewData;
+          pvAfter.hasConflicts = hasConflicts;
+          await this._propertyViewModelRepository.save(pvAfter);
         }
       } catch (error: any) {
         console.error(
@@ -671,6 +633,13 @@ export class PropertyService {
         );
       }
     }
+
+    const assessorStatus =
+      scraperForView?.status ?? ExternalInfoStatusEnum.inactive;
+    const webSearchStatus = webSearchStatusFromPayload({
+      ...viewData,
+      isWebDataFetched: response.isWebDataFetched,
+    });
 
     return {
       propertyId: response.propertyId,
@@ -681,12 +650,16 @@ export class PropertyService {
         conflicts: response.conflicts,
         comparableListing: response.comparableListing,
         polygon: new ParcelBoundaryMapDetailsDto(),
+        assessorStatus,
+        webSearchStatus,
       },
       id: undefined,
       realestatePropertyId: undefined,
       isComparableFetched: response.isComparableFetched,
       isAssessorDataFetched: response.isAssessorDataFetched ?? false,
       isWebDataFetched: response.isWebDataFetched ?? false,
+      assessorStatus,
+      webSearchStatus,
     };
   }
 
@@ -750,14 +723,27 @@ export class PropertyService {
       // Comparable listing is on-demand via /property-comparable/comparable-listing only.
 
       //THIS ONE WOULD PROPBABLY NEVER WORK SINCE WE HAVE THIS NEW METHOD GETPROPERTYVIEWDETAILS FOR CACHED PROPERTY VIEW/
+      const scraper = await this._externalInfoModelRepository.findOne({
+        where: { propertyId, sourceType: SourceTypeEnum.scraper },
+      });
+      const assessorStatus =
+        scraper?.status ?? ExternalInfoStatusEnum.inactive;
+      const webSearchStatus = webSearchStatusFromPayload(viewPayload);
+
       return {
         propertyId,
-        data: { ...viewPayload },
+        data: {
+          ...viewPayload,
+          assessorStatus,
+          webSearchStatus,
+        },
         id: undefined,
         realestatePropertyId: undefined,
         isComparableFetched: propertyView.isComparableFetched ?? false,
         isAssessorDataFetched: viewPayload.isAssessorDataFetched ?? false,
         isWebDataFetched: viewPayload.isWebDataFetched ?? false,
+        assessorStatus,
+        webSearchStatus,
       };
     }
 
@@ -804,7 +790,20 @@ export class PropertyService {
       ...response,
       reasonsOfRemoval: valuesToRemoveWithReasonsObject.reasonsOfRemoval,
     };
-    return response;
+    const scraper = await this._externalInfoModelRepository.findOne({
+      where: { propertyId, sourceType: SourceTypeEnum.scraper },
+    });
+    const assessorStatus =
+      scraper?.status ?? ExternalInfoStatusEnum.inactive;
+    const webSearchStatus = webSearchStatusFromPayload({
+      ...(response as Record<string, any>),
+      isWebDataFetched: response.isWebDataFetched ?? false,
+    });
+    return {
+      ...response,
+      assessorStatus,
+      webSearchStatus,
+    };
   }
 
   async updatePropertyView(payload: UpdatePropertyViewRequest) {

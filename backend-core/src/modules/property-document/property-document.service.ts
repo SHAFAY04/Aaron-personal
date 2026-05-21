@@ -50,6 +50,7 @@ import {
   wrapTaggedScalar,
 } from 'src/helpers/property-view-reference.helper';
 import { getPresignedUrlWithoutExpiry } from 'src/helpers/S3.helper';
+import { BullmqService } from '../bullmq/bullmq.service';
 
 @Injectable()
 export class PropertyDocumentService {
@@ -66,6 +67,7 @@ export class PropertyDocumentService {
 
     private readonly mediaService: MediaService,
     private readonly _openaiManagerService: OpenaiManagerService,
+    private readonly bullMqService:BullmqService
   ) {
     this.baseUrl = AppEnv('BACKEND_AI_BASE_URL', 'http://localhost:8000');
   }
@@ -127,185 +129,15 @@ export class PropertyDocumentService {
     });
     const documentKey = `${baseKey}-${existingCount + 1}`;
     newDocument.key = documentKey;
+    newDocument.status = PropertyDocumentStatusEnum.processing;
+    await this._propertyDocumentModelRepository.save(newDocument);
 
-    let formattedOcrData: any;
-    let x_api_key = AppEnv('X_API_KEY', '').trim();
-    try {
-      const ocrResponse = await axios.post(
-        `${this.baseUrl}/document-ocr/perform-ocr`,
-        { preSignedUrl: media.url },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': x_api_key,
-          },
-        },
-      );
 
-      // Extract markdown from each page and concatenate into a single string
-      const ocrData = ocrResponse.data;
-      let rawOcrData: string;
-      if (ocrData?.pages && Array.isArray(ocrData.pages)) {
-        rawOcrData = ocrData.pages
-          .map((page: any) => page.markdown ?? '')
-          .filter((md: string) => md.length > 0)
-          .join('\n\n---PAGE BREAK---\n\n');
-      } else if (typeof ocrData === 'string') {
-        rawOcrData = ocrData;
-      } else {
-        rawOcrData = JSON.stringify(ocrData);
-      }
+    await this.bullMqService.enqueueOcrCall( newDocument.id,propertyId,mediaId)
 
-      // Fetch PropertyView before OCR so we can pass property context to the prompt
-      const propertyView = await this._propertyViewModelRepository.findOne({
-        where: { propertyId },
-      });
-
-      const propertyContext = propertyView
-        ? (() => {
-            const vd: Record<string, any> = { ...propertyView.data };
-            ensurePropertyDetailCoreLayout(vd);
-            const core = vd.core ?? {};
-            return {
-              parcelId: core.basicInfo?.parcelId?.value,
-              latitude: core.basicInfo?.latitude?.value,
-              longitude: core.basicInfo?.longitude?.value,
-              address: core.location?.address?.value,
-              county: core.location?.county?.value,
-            };
-          })()
-        : undefined;
-
-      formattedOcrData = await this._openaiManagerService.formatScrapedOcrData(
-        rawOcrData,
-        propertyContext,
-      );
-
-      // Extract mapped_data and document_only_data from the LLM envelope
-      const mappedData =
-        formattedOcrData?.mapped_data ?? formattedOcrData ?? {};
-      const documentData = formattedOcrData?.document_only_data ?? {};
-
-      if (propertyView) {
-        const documentPresignedLink =
-          await getPresignedUrlWithoutExpiry(mediaEntity);
-        const documentSourceReference = {
-          mediaId,
-          link: documentPresignedLink,
-          chip: mediaName,
-        };
-
-        const viewData = { ...(propertyView.data as any) };
-        ensurePropertyDetailCoreLayout(viewData);
-        // const existingConflicts = normalizeStoredConflicts(viewData.conflicts);
-        const existingConflicts = viewData.conflicts;
-
-        const sources: TaggedSource[] = [
-          { tag: 'Database', data: viewData },
-          {
-            tag: documentKey,
-            data: mappedData,
-            sourceReference: documentSourceReference,
-          },
-        ];
-        const chainSources: TaggedChainSource[] = [
-          {
-            tag: 'Database',
-            chain: getChainEntries(viewData.core?.chainOfTitle),
-          },
-          {
-            tag: documentKey,
-            chain: getChainEntries(mappedData.core?.chainOfTitle),
-            sourceReference: documentSourceReference,
-          },
-        ];
-
-        const fieldConflicts = detectMultiSourceFieldConflicts(
-          sources,
-          existingConflicts.fields,
-        );
-
-        applyNonConflictingValues(viewData, sources, fieldConflicts);
-        const chainConflictFound = hasAnyChainConflict(chainSources);
-        if (!chainConflictFound) {
-          const mergedChain = mergePrimaryChainFromSources(
-            toPlainChainEntries(chainSources[0].chain),
-            chainSources.slice(1),
-          );
-          setChainEntries(
-            viewData.core as Record<string, unknown>,
-            mergedChain,
-            documentSourceReference,
-          );
-        } else {
-          setChainEntries(viewData.core as Record<string, unknown>, [], {});
-        }
-
-        // Merge existing source blocks with the new document block (only when conflicts exist)
-        const existingBlocks = existingConflicts.chainOfTitle ?? [];
-        const existingTagsSet = new Set(existingBlocks.map((b) => b.tag));
-        const newChainBlocks = chainConflictFound
-          ? buildSourceGroupedChainConflicts(chainSources)
-          : [];
-        const mergedChainConflicts = [
-          ...existingBlocks,
-          ...newChainBlocks.filter((b) => !existingTagsSet.has(b.tag)),
-        ];
-
-        stripConflictingFieldsFromResponse(viewData, fieldConflicts);
-
-        viewData.conflicts = {
-          fields: fieldConflicts,
-          chainOfTitle: mergedChainConflicts,
-        };
-
-        // Merge documentData keyed by document key
-        if (!viewData.documentData) {
-          viewData.documentData = {};
-        }
-        if (Object.keys(documentData).length > 0) {
-          viewData.documentData[documentKey] = {
-            reference: {
-              mediaId,
-              link: documentPresignedLink,
-              chip: mediaName,
-            },
-            data: documentData,
-          };
-        }
-
-        wrapCoreWithDatabaseReferences(
-          viewData.core as Record<string, unknown>,
-        );
-
-        propertyView.data = viewData;
-        propertyView.propertyType =
-          extractNormalizedPropertyTypeFromViewPayload(
-            viewData as Record<string, unknown>,
-          ) ?? null;
-        propertyView.hasConflicts =
-          computeHasConflictsFromPropertyViewData(viewData);
-        await this._propertyViewModelRepository.save(propertyView);
-      }
-
-      // Update document status and key
-      newDocument.status = PropertyDocumentStatusEnum.completed;
-      await this._propertyDocumentModelRepository.save(newDocument);
-    } catch (error) {
-      // Mark document as failed but don't lose the record
-      newDocument.status = PropertyDocumentStatusEnum.processing;
-      await this._propertyDocumentModelRepository.save(newDocument);
-
-      if (isAxiosError(error)) {
-        const status = error.response?.status ?? HttpStatus.BAD_GATEWAY;
-        const body = error.response?.data ?? error.message;
-        throw new HttpException(body, status);
-      }
-      throw error;
-    }
-
+    
     return {
-      ocrDataFormatted: formattedOcrData,
+      message: "the uploaded document is now under OCR processing.",
       skippedOcr: false,
       propertyDocumentId: newDocument.id,
       mediaId,
