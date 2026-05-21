@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANDWISE NWA Insight Report</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <style>
+    :root {
+      /* Primary Brand Colors */
+      --deep-loam: #354b3d;
+      --canopy-green: #354b3d;
+      --mineral-gray: #b0b5b5;
+      --stone-beige: #e1dcd0;
+      --oxide-rust: #b4774f;
+
+      /* Semantic Color Assignments */
+      --bg-dark: var(--canopy-green);
+      --bg-dark-alt: var(--deep-loam);
+      --bg-surface: #ffffff;
+      --bg-muted: #f8f9fa;
+      --bg-subtle: rgba(225, 220, 208, 0.3);
+
+      --text-primary: var(--deep-loam);
+      --text-secondary: #34495e;
+      --text-muted: #6c757d;
+      --text-on-dark: var(--stone-beige);
+      --text-on-dark-muted: rgba(225, 220, 208, 0.8);
+
+      --accent-primary: var(--oxide-rust);
+      --accent-secondary: var(--canopy-green);
+
+      --border-color: #e0e0e0;
+      --border-accent: var(--oxide-rust);
+
+      /* Typography */
+      --font-primary:
+        'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        sans-serif;
+    }
+
+    .map {
+      height: 450px;
+      width: 100%;
+    }
+
+    @media print {
+      body {
+        margin: 0;
+      }
+
+      .page {
+        page-break-after: always;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: #333;
+      margin: 0;
+    }
+
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 0 auto 20px;
+      background: white;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+    }
+
+    .brand-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(225, 220, 208, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(225, 220, 208, 0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cover-page {
+      background-color: var(--deep-loam);
+      color: var(--stone-beige);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-content {
+      z-index: 10;
+      height: 100%;
+      padding: 80px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      /* Tinting the image to beige using filters */
+      filter: brightness(0) saturate(100%) invert(94%) sepia(6%) saturate(375%) hue-rotate(338deg) brightness(98%) contrast(88%);
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--stone-beige);
+      text-transform: uppercase;
+    }
+
+    .title-block h1 {
+      font-size: 72px;
+      line-height: 0.95;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .title-block .subtitle {
+      font-size: 20px;
+      border-left: 3px solid var(--oxide-rust);
+      padding-left: 20px;
+      margin-top: 30px;
+      opacity: 0.9;
+      max-width: 400px;
+    }
+
+    .cover-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid rgba(225, 220, 208, 0.2);
+      padding-top: 30px;
+    }
+
+    .meta-item h5 {
+      color: var(--oxide-rust);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .toc-page {
+      background: var(--canopy-green);
+      padding: 50px;
+      color: white;
+    }
+
+    .toc-page h2 {
+      font-size: 42px;
+      margin-bottom: 35px;
+      font-weight: 700;
+      color: white;
+      border: none;
+    }
+
+    .toc-section {
+      margin-bottom: 20px;
+    }
+
+    .toc-main {
+      font-size: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .toc-sub {
+      font-size: 12px;
+      margin-left: 25px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.9;
+    }
+
+    .toc-sub .page-num {
+      font-weight: 600;
+    }
+
+    .content-page {
+      padding: 25px 45px;
+      min-height: auto;
+      max-height: calc(11in - 120px);
+      overflow: visible;
+    }
+
+    .content-section {
+      break-inside: avoid;
+      /* Prevents breaking inside sections */
+      page-break-inside: avoid;
+    }
+
+    .page-header {
+      background: var(--canopy-green);
+      color: white;
+      padding: 15px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+    }
+
+    .page-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0;
+    }
+
+    .page-header .parcel-id {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .page-footer {
+      background: var(--stone-beige);
+      border-top: 1px solid var(--canopy-green);
+      padding: 12px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      height: 60px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .page-footer .left {
+      font-weight: 500;
+    }
+
+    .page-footer .center {
+      text-align: center;
+    }
+
+    .page-footer .right {
+      text-align: right;
+    }
+
+    h2 {
+      color: #2c3e50;
+      font-size: 20px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid var(--canopy-green);
+    }
+
+    h3 {
+      color: #34495e;
+      font-size: 16px;
+      margin: 15px 0 8px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 12px;
+    }
+
+    .data-table th {
+      background: var(--canopy-green);
+      color: white;
+      padding: 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .data-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    /* Two Column Table */
+    .info-table-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 15px 0;
+      border: 1px solid #e0e0e0;
+      font-size: 12px;
+    }
+
+    .info-row {
+      display: contents;
+    }
+
+    .info-label {
+      background: #f0f0f0;
+      padding: 10px 15px;
+      font-weight: 600;
+      border-bottom: 1px solid #e0e0e0;
+      border-right: 1px solid #e0e0e0;
+      color: #00333e;
+    }
+
+    .info-value {
+      padding: 10px 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .info-grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px;
+      /* background: #f8f9fa; */
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .info-item strong {
+      color: #2c3e50;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .info-item .value {
+      color: #333;
+      font-size: 14px;
+    }
+
+    .flag-item {
+      display: flex;
+      align-items: center;
+      padding: 5px 7px;
+      margin: 4px 0;
+      /* background: #f8f9fa; */
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .flag-item .check {
+      color: #27ae60;
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .flag-item .cross {
+      color: #e74c3c;
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .flag-item div {
+      font-size: 14px;
+    }
+
+    .flag-item strong {
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .polygon-image {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      margin: 10px 0;
+    }
+
+    p {
+      margin: 8px 0;
+      text-align: justify;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .disclaimer {
+      margin-top: 12px;
+      padding: 10px;
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .sale-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+
+    .sale-history-table th {
+      background: var(--canopy-green);
+      color: white;
+      padding: 6px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sale-history-table td {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .sale-history-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    .swot-grid {
+      display: grid;
+      /* grid-template-columns: 1fr 1fr; */
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .swot-box {
+      /* background: #f8f9fa; */
+      padding: 10px;
+      border-radius: 6px;
+      /* border-left: 4px solid; */
+    }
+
+    .swot-box.strengths {
+      border-left-color: #1f7a4d;
+    }
+
+    .swot-box.weaknesses {
+      border-left-color: #e74c3c;
+    }
+
+    .swot-box.opportunities {
+      border-left-color: #3498db;
+    }
+
+    .swot-box.threats {
+      border-left-color: #f39c12;
+    }
+
+    .swot-box h4 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .swot-box ul {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      /* grid-template-columns: 1fr 1fr; */
+    }
+
+    .swot-box li {
+      font-size: 14px;
+      margin: 3px 0;
+    }
+
+    .swot-container{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  margin-top:30px;
+}
+
+.swot-card{
+  background:#ffffff;
+  border-radius:12px;
+  padding:20px 22px;
+  box-shadow:0 6px 20px rgba(0,0,0,0.06);
+  border-top:5px solid #ddd;
+}
+
+.swot-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.swot-header h3{
+  font-size:18px;
+  margin:0;
+}
+
+.swot-badge{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  color:white;
+  font-size:16px;
+}
+
+.swot-card ul{
+  margin:0;
+  padding-left:18px;
+}
+
+.swot-card li{
+  margin-bottom:6px;
+  font-size:14px;
+  line-height:1.4;
+}
+
+/* Colors */
+
+.strengths{border-top-color:#1f7a4d;}
+.strengths .swot-badge{background:#1f7a4d;}
+
+.weaknesses{border-top-color:#b91c1c;}
+.weaknesses .swot-badge{background:#b91c1c;}
+
+.opportunities{border-top-color:#0ea5e9;}
+.opportunities .swot-badge{background:#0ea5e9;}
+
+.threats{border-top-color:#f59e0b;}
+.threats .swot-badge{background:#f59e0b;}
+
+    .metric-card {
+      /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+      /* color: white; */
+      border: 1px solid #00b0fc;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .metric-card .label {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .metric-card .value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .metric-card .subtext {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .visual-map {
+      width: 100%;
+      height: 500px;
+      /* background: #e8f4f8; */
+      border-radius: 6px;
+      /* margin: 12px 0; */
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-annotation {
+      position: absolute;
+      background: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      border-left: 3px solid #00b0fc;
+    }
+
+    .callout-box {
+      /* background: #e8f4f8; */
+      /* border-left: 4px solid #00b0fc; */
+      /* padding: 10px; */
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+
+    .callout-box .title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #00333e;
+    }
+
+    .callout-box .content {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .score-badge {
+      font-size: 24px;
+      color: #34495e;
+      font-weight: 800;
+    }
+
+    .last-page {
+      background: var(--deep-loam);
+      color: var(--stone-beige);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 60px;
+    }
+
+    /* Graphics */
+    .grid-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .watermark {
+      position: absolute;
+      right: -100px;
+      bottom: 50px;
+      width: 500px;
+      opacity: 0.05;
+      transform: rotate(-15deg);
+      filter: invert(1);
+    }
+
+    .last-page .logo {
+      /* display: flex;
+      align-items: center; */
+      /* gap: 12px; */
+      /* font-weight: 700; */
+      /* text-transform: uppercase; */
+      /* letter-spacing: 1px; */
+      /* font-size: 24px; */
+      /* z-index: 10; */
+    }
+
+    .last-page .logo img {
+      width: 36px;
+      filter: brightness(0) invert(94%) sepia(6%) saturate(375%) hue-rotate(338deg) brightness(98%) contrast(88%);
+    }
+
+    .last-page h2 {
+      font-size: 42px;
+      margin-bottom: 40px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: var(--stone-beige);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .label {
+      color: var(--oxide-rust);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+    }
+
+    .val {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .val a {
+      color: var(--stone-beige);
+      text-decoration: none;
+    }
+
+    .val a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-item {
+      margin-bottom: 20px;
+    }
+
+    .qr-code {
+      padding: 10px;
+      background: white;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .legal {
+      font-size: 10px;
+      opacity: 0.5;
+      border-top: 1px solid var(--oxide-rust);
+      padding-top: 20px;
+      text-align: justify;
+      line-height: 1.4;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 600;
+      margin: 2px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-not-allowed {
+      background: #ffce99;
+      color: #c26e14;
+    }
+
+    .status-active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-available {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-required {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    /* .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+
+        .badge.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        } */
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 15px;
+      margin: 12px 0;
+    }
+
+    .property-image {
+      width: 100%;
+      height: 450px;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      border: 2px solid #e0e0e0;
+      color: #6c757d;
+      font-size: 16px;
+    }
+
+    .map-placeholder {
+      width: 100%;
+      height: 450px;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      border: 2px solid #e0e0e0;
+      color: #6c757d;
+      font-size: 16px;
+    }
+
+    /* Comparable Property Analysis — Table Style */
+    .c3-comps {
+      margin: 16px 0;
+    }
+ 
+    .c3-comps-head {
+      margin-bottom: 10px;
+    }
+ 
+    .c3-comps-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--deep-loam);
+      border-bottom: 2px solid var(--oxide-rust);
+      padding-bottom: 5px;
+    }
+ 
+    .c3-comps-sub {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+ 
+    .c3-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+ 
+    .c3-tbl thead tr {
+      background: var(--deep-loam);
+      color: var(--stone-beige);
+    }
+ 
+    .c3-tbl thead th {
+      padding: 8px 10px;
+      font-weight: 600;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+ 
+    .c3-tbl tbody tr {
+      border-bottom: 1px solid #e8e8e8;
+    }
+ 
+    .c3-tbl tbody tr:nth-child(even) {
+      background: #f8f7f4;
+    }
+ 
+    .c3-tbl tbody tr.subj-row {
+      background: rgba(53, 75, 61, 0.07);
+      font-weight: 600;
+    }
+ 
+    .c3-tbl tbody td {
+      padding: 8px 10px;
+      color: #333;
+    }
+ 
+    .td-tag {
+      display: inline-block;
+      background: var(--deep-loam);
+      color: var(--stone-beige);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+ 
+    .subj-row .td-tag {
+      background: var(--oxide-rust);
+    }
+ 
+    .td-psf {
+      text-align: right;
+      font-weight: 700;
+      color: var(--deep-loam);
+    }
+ 
+    .c3-tbl tfoot tr {
+      background: #f0ede6;
+      border-top: 2px solid var(--oxide-rust);
+    }
+ 
+    .c3-tbl tfoot td {
+      padding: 10px 10px;
+      vertical-align: top;
+    }
+ 
+    .foot-label {
+      display: block;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+      margin-bottom: 2px;
+    }
+ 
+    .foot-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--deep-loam);
+    }
+
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+</head>
+
+<body>
+  <!-- Cover Page -->
+  <div class="page cover-page">
+    <div class="brand-grid"></div>
+
+    <div class="cover-content">
+      <div class="logo-lockup">
+        <img src="https://i.ibb.co/KxqrTjfh/landwise-logo.png" alt="Landwise" style="width: 200px;" />
+        <!-- <img src="https://i.ibb.co/8nDNCcR1/Landwise-Icon-1.png" class="logo-icon" alt="Icon" />
+        <span class="logo-text">Landwise NWA</span> -->
+      </div>
+
+      <div class="title-block">
+        <h1>Insight<br />Report</h1>
+        <div class="subtitle">
+          Comprehensive Parcel-Level Property Intelligence
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div class="meta-item" style="text-align: left">
+          <h5>Address</h5>
+          <p style="font-size: 18px; font-weight: 600; text-align: left">
+            {{propertyInfo_address_address}}, {{propertyInfo_address_city}}, {{propertyInfo_address_state}}
+            {{propertyInfo_address_zip}}
+          </p>
+        </div>
+        <div class="meta-item" style="text-align: right">
+          <h5>Date</h5>
+          <p style="font-size: 18px; font-weight: 600; text-align: right">
+            {{reportGenDate}}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table of Contents (remains the same) -->
+  <div class="page toc-page">
+    <h2>Table of Contents</h2>
+
+    <div class="toc-section">
+      <div class="toc-main">
+        <span>Property Summary & Highlights</span><span class="page-num">3</span>
+      </div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main">
+        <span>Location Profile</span><span class="page-num">5</span>
+      </div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main">
+        <span>Land & Zoning Profile</span><span class="page-num">6</span>
+      </div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main">
+        <!-- <span>SWOT & Comparable Property Analysis</span><span class="page-num">7</span> -->
+        <span>Comparable Property Analysis</span><span class="page-num">7</span>
+      </div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main">
+        <span>Mortgage Information & Summary</span><span class="page-num">8</span>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+  <!-- Page 1: Location Overview -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Property Summary & Highlights</h3>
+      <div class="parcel-id">APN: {{lotInfo_apn}}</div>
+    </div>
+
+    <div class="content-page">
+      <div class="property-image">
+          <div id="map1" class="map"></div>
+        </div>
+      <!-- <div style="justify-content: center; display: flex; width: 100%">
+          <strong>GPS Coordinates: </strong> {{propertyInfo_latitude}},
+          {{propertyInfo_longitude}}<br />
+        </div> -->
+
+      <h3>Property Summary</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Property Type
+            </td>
+            <td style="width: 25%">{{propertyInfo_propertyUse}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Parcel ID
+            </td>
+            <td style="width: 25%">{{lotInfo_apn}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Owner</td>
+            <td>{{ownerInfo_owner1FullName}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Occupancy</td>
+            <td>{{occupancy}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Site Area</td>
+            <!-- <td>{{lotInfo_lotAcres}} ({{lotInfo_lotSquareFeet}})</td> -->
+            <td>{{lotInfo_siteArea}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Building Area
+            </td>
+            <td>{{propertyInfo_buildingSquareFeet}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Year Built</td>
+              <td>{{propertyInfo_yearBuilt}}</td>
+              <td style="background: #f0f0f0; font-weight: 800">Renovation</td>
+              <td>{{renovation}}</td>
+            </tr>
+            <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Zoning</td>
+              <td>{{lotInfo_landUse}}</td>
+              <td style="background: #f0f0f0; font-weight: 800">Overlay</td>
+              <td>{{overlay}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Zoning</td>
+            <td>{{lotInfo_landUse}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Year Built</td>
+            <td>{{propertyInfo_yearBuilt}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Flood Zone</td>
+              <td>{{floodZoneType}} ({{floodZoneDescription}})</td>
+              <td style="background: #f0f0f0; font-weight: 800">Utilities</td>
+              <td>{{utilities}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Liens/Judgments
+            </td>
+            <td>{{liens_or_judgements}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              County
+            </td>
+            <td>{{propertyInfo_address_county}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Current MLS Status</td>
+            <td>{{cur_mls_status}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right">Page 3</div>
+    </div>
+  </div>
+
+  <!-- Page 2: Highlights and Chain of Title -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Property Summary & Highlights</h3>
+      <div class="parcel-id">APN: {{lotInfo_apn}}</div>
+    </div>
+
+    <div class="content-page">
+            {{{highlights}}}
+      <br />
+
+      {{{sale_section}}}
+
+      <!-- <p style="margin-top: 20px; font-size: 13px">
+        For comparable sales analysis in the {{propertyInfo_address_city}}
+        area, prospective buyers should consult with local commercial real
+        estate brokers or conduct additional market research. The property's
+        {{propertyInfo_address_address}} location provides good visibility and
+        access for commercial operations.
+      </p> -->
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right">Page 4</div>
+    </div>
+  </div>
+
+  <!-- Page 3: Location Profile -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Location Profile</h3>
+      <div class="parcel-id">APN: {{lotInfo_apn}}</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Location Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Address
+            </td>
+            <!-- <td style="width: 25%"> -->
+            <td>
+              {{propertyInfo_address_address}}, {{propertyInfo_address_city}},
+              {{propertyInfo_address_state}} {{propertyInfo_address_zip}}
+            </td>
+            <td style="background: #f0f0f0; font-weight: 800; ">
+                County
+              </td>
+            <td style="width: 25%">{{propertyInfo_address_county}}</td>
+            <!-- <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Traffic Count (ADT)
+              </td>
+              <td style="width: 25%">{{traffic_count_adt}}</td> -->
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Census Tract
+            </td>
+            <td>{{lotInfo_censusTract}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Census Block
+            </td>
+            <td>{{lotInfo_censusBlock}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Access</td>
+              <td colspan="3">{{lotInfo_access}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Legal Description
+            </td>
+            <td colspan="3">{{lotInfo_legalDescription}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Nearby Landmarks
+            </td>
+            <td colspan="3">{{nearby_landmarks}}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="map-placeholder">
+        <div id="map2" class="map"></div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right">Page 5</div>
+    </div>
+  </div>
+
+  <!-- Page 4: Land Profile -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Land & Zoning Profile</h3>
+      <div class="parcel-id">APN: {{lotInfo_apn}}</div>
+    </div>
+    <div class="content-page">
+      <h3>Land Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Lot Size
+            </td>
+            <td style="width: 25%">{{lotInfo_lotAcres}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Lot Square Feet
+            </td>
+            <td style="width: 25%">{{lotInfo_lotSquareFeet}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Lot Width</td>
+            <td>{{lotInfo_lotWidthFeet}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Lot Depth</td>
+            <td>{{lotInfo_lotDepthFeet}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Frontage</td>
+            <td>{{lotInfo_lotWidthFeet}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Elevation</td>
+            <td>{{elevation}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Topography</td>
+              <td>{{topography}}</td>
+              <td style="background: #f0f0f0; font-weight: 800">
+                Property Use
+              </td>
+              <td>{{lotInfo_propertyUse}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Floodplain</td>
+            <!-- <td>Zone {{floodZoneType}} ({{floodZoneDescription}})</td> -->
+            <td>{{floodplain}}</td>
+            <!-- <td style="background: #f0f0f0; font-weight: 800">Shape</td>
+              <td>{{lotInfo_shape}}</td> -->
+          </tr>
+        </tbody>
+      </table>
+      <br />
+        <h3>Zoning & Use Regulations</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+              <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Zoning District
+              </td>
+              <td style="width: 25%">{{lotInfo_zoning}}</td>
+               <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Land Use
+              </td>
+              <td style="width: 25%">{{lotInfo_landUse}}</td>
+            </tr>
+            <tr>
+              <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Property Use
+              </td>
+              <td style="width: 25%">{{lotInfo_propertyUse}}</td>
+               <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Front Setback
+            </td>
+            <!-- <td style="width: 25%">{{front_setback}}</td> -->
+            <td style="width: 25%">{{lotInfo_lotWidthFeet}}</td>
+            </tr>           
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Parking</td>
+            <td style="width: 25%">{{parking}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">APN</td>
+            <td style="width: 25%">{{lotInfo_apn}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Property Class
+            </td>
+            <td style="width: 25%">{{lotInfo_propertyClass}}</td>
+          </tr>
+        </tbody>
+      </table>
+      <br />
+            <h3>Assessed Value</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Assessment Year</td>
+            <td>{{taxInfo_assessmentYear}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Land Value</td>
+            <td>${{taxInfo_assessedLandValue}}</td>
+          </tr>
+          <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+            Building Value
+          </td>
+          <td>${{taxInfo_assessedImprovementValue}}</td>
+          <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+            Total Assessed
+          </td>
+          <td>${{taxInfo_assessedValue}}</td>
+         
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Market Value
+            </td>
+            <td>${{taxInfo_marketValue}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Taxes Due</td>
+            <td>${{taxInfo_taxAmount}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Tax Year
+            </td>
+            <td>{{taxInfo_year}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Market Land Value
+            </td>
+            <td>${{taxInfo_marketLandValue}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Market Improvement Value</td>
+            <td>${{taxInfo_marketImprovementValue}}</td>
+            
+            
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right">Page 6</div>
+    </div>
+  </div>
+
+  <!-- <div class="page">
+    <div class="page-header">
+      <h3>SWOT & Comparable Property Analysis</h3>
+      <div class="parcel-id">APN: {{lotInfo_apn}}</div>
+    </div>
+
+    <div class="content-page">
+      <h3>SWOT Analysis</h3>
+      <div class="swot-container">
+
+  <div class="swot-card strengths">
+    <div class="swot-header">
+      <div class="swot-badge">S</div>
+      <h3>Strengths</h3>
+    </div>
+    <ul>
+      <li>Commercially zoned with 55+ years established office use</li>
+      <li>Generous 0.82-acre site — favorable land-to-building ratio</li>
+      <li>FEMA Zone X — minimal flood risk, lower insurance exposure</li>
+      <li>Corporate ownership by Coulter Mountain LLC</li>
+      <li>Strong co-tenancy: law firm, conservation agency</li>
+      <li>No recorded liens or judgments against the property</li>
+    </ul>
+  </div>
+
+  <div class="swot-card weaknesses">
+    <div class="swot-header">
+      <div class="swot-badge">W</div>
+      <h3>Weaknesses</h3>
+    </div>
+    <ul>
+      <li>Mortgage of $393,937 with 0% estimated equity</li>
+      <li>Built 1968 — aging structure, likely deferred maintenance</li>
+      <li>Annual tax of $13,017 — significant carrying cost</li>
+      <li>6,543 SF limits multi-tenant flexibility</li>
+      <li>Off-market since January 2025 — limited price discovery</li>
+      <li>Last transacted in 2015 — market context has evolved</li>
+    </ul>
+  </div>
+
+  <div class="swot-card opportunities">
+    <div class="swot-header">
+      <div class="swot-badge">O</div>
+      <h3>Opportunities</h3>
+    </div>
+    <ul>
+      <li>UA growth driving NWA professional services demand</li>
+      <li>Zoning supports expansion, parking, or accessory development</li>
+      <li>Nominal $20 listing price signals a motivated seller</li>
+      <li>Market value ($1.14M) far exceeds assessed value ($227,970)</li>
+      <li>Co-tenancy appeal to drive occupancy on lease-up</li>
+    </ul>
+  </div>
+
+  <div class="swot-card threats">
+    <div class="swot-header">
+      <div class="swot-badge">T</div>
+      <h3>Threats</h3>
+    </div>
+    <ul>
+      <li>Elevated interest rates raise refinancing and acquisition costs</li>
+      <li>Remote/hybrid work suppresses standalone office demand</li>
+      <li>ADA/code compliance exposure upon sale or renovation</li>
+      <li>Property tax increases could further erode NOI</li>
+      <li>Newer competing inventory targets same tenant pool</li>
+    </ul>
+  </div>
+</div>
+</div>
+  <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right">Page 7</div>
+
+    </div>
+  </div> -->
+
+  {{{comparable_section}}}
+
+
+  <!-- Page 5: Mortgage Information & Summary -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Mortgage Information & Summary</h3>
+      <div class="parcel-id">APN: {{lotInfo_apn}}</div>
+    </div>
+
+    <div class="content-page">
+      <!-- <h3>Market Indicators</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Building FAR
+            </td>
+            <td style="width: 25%">{{building_far}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Land-to-Building Ratio
+            </td>
+            <td style="width: 25%">{{land_to_building_ratio}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Last Sale Price
+            </td>
+            <td>${{lastSale_saleAmount}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Price Per SF
+            </td>
+            <td>${{propertyInfo_pricePerSquareFoot}}/SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Sale Date</td>
+            <td>{{lastSale_saleDate}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Purchase Method
+            </td>
+            <td>{{lastSale_purchaseMethod}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Estimated Equity
+            </td>
+            <td>${{estimatedEquity}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Equity Percent
+            </td>
+            <td>{{equityPercent}}%</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Owner Type</td>
+            <td>{{owner_type}} / {{cashBuyer}}</td>
+            <td>{{owner_type}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Ownership Length
+            </td>
+            <td>{{ownerInfo_ownershipLength}}</td>
+          </tr>
+        </tbody>
+      </table> -->
+      <!-- <p>
+        FAR and Land-to-Building Ratio are calculated using Gross Building Area and total site area only.  No adjustments have been made for net rentable area, above grade or floor level distinctions, parking exclusions, or jurisdiction-specific FAR definitions.
+      </p> -->
+      <br />
+            <h3>Mortgage Information</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Current Mortgage Balance
+            </td>
+            <td style="width: 25%">${{openMortgageBalance}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Mortgage Holder
+            </td>
+            <td style="width: 25%">{{mortgage_holder}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Monthly Payment
+            </td>
+            <td>${{estimatedMortgagePayment}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Loan Type</td>
+            <td>{{loan_type_and_code}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Equity Position
+            </td>
+            <td>{{equityPercent}}%</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Estimated Equity
+            </td>
+            <td>${{estimatedEquity}}</td>
+          </tr>
+        </tbody>
+      </table>
+      <br />
+      
+      <h3>Landwise Intelligence Summary</h3>
+      <div class="content" style="line-height: 1.8">
+        <p style="margin-top: 15px">
+          <strong>Analysis:</strong> {{analysis}}
+        </p>
+
+        <div class="score-container">
+          <p style="margin-top: 12px">{{landwise_summary}}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right">Page 8</div>
+    </div>
+  </div>
+
+  <!-- Last Page -->
+  <div class="page last-page">
+    <div class="grid-bg"></div>
+    <img src="https://i.ibb.co/8nDNCcR1/Landwise-Icon-1.png" class="watermark" alt="" />
+
+    <div class="logo">
+      <!-- <img src="https://i.ibb.co/8nDNCcR1/Landwise-Icon-1.png" alt="Landwise" />
+      Landwise -->
+      <img src="https://i.ibb.co/KxqrTjfh/landwise-logo.png" alt="Landwise" style="width: 200px;" />
+      <h2 style="margin-top: 30px; margin-bottom: 0;">
+        Turning data into <br /><span style="color: var(--oxide-rust)">decisive action.</span>
+      </h2>
+      <p>Our team is dedicated to providing the most accurate, up-to-date <br />real estate intelligence in Northwest
+        Arkansas.</p>
+
+    </div>
+
+    <div style="margin-top: 20px; position: relative; z-index: 10">
+      <div class="contact-grid">
+        <div>
+          <div class="label" style="margin-bottom: 15px; font-size: 13px">
+            Connect
+          </div>
+          <div class="contact-item">
+            <div class="label">Office</div>
+            <div class="val">Landwise NWA <br /> PO Box 8848<br /> Fayetteville AR, 72703</div>
+          </div>
+          <!-- <div class="contact-item">
+            <div class="label">Phone</div>
+            <div class="val">(479) 555-0199</div>
+          </div> -->
+          <div class="contact-item">
+            <div class="label">Email</div>
+            <div class="val">
+              <a href="mailto:support@landwisenwa.com">support@landwisenwa.com</a>
+            </div>
+          </div>
+        </div>
+        <div>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://landwisenwa.com&color=354B3D&bgcolor=E1DCD0"
+            class="qr-code" alt="QR Code" />
+          <p style="font-size: 12px; margin-top: 10px; opacity: 0.7">
+            Scan to explore our website.
+          </p>
+        </div>
+      </div>
+
+      <div class="legal">
+        © {{copyrightYear}} LANDWISE NWA. All rights reserved. The information contained herein is obtained from sources
+        believed to be reliable. However, we have not verified it and make no guarantee, warranty or representation
+        about it. It is submitted subject to the possibility of errors, omissions, change of price, rental or other
+        conditions, prior sale, lease or financing, or withdrawal without notice. We include projections, opinions,
+        assumptions or estimates for example only, and they may not represent current or future performance of the
+        property.
+      </div>
+    </div>
+  </div>
+</body>
+
+<script>
+  let coords = []
+  let center = []
+
+  // {{propertyInfo_address_address}}, {{propertyInfo_address_city}}, {{propertyInfo_address_state}} {{propertyInfo_address_zip}}
+  coords = {{{json coordinates }}};
+  center = {{{json center_coordinates }}};
+
+  const polygon = L.polygon(coords, {
+    color: 'red',
+    fillOpacity: 0.2
+  })
+  const bounds = polygon.getBounds();
+
+  const map1 = L.map(
+    'map1',
+    { zoomControl: false }
+  ).setView(center, 15);
+  L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+  ).addTo(map1);
+
+  const map2 = L.map(
+    'map2',
+    { zoomControl: false }
+  ).setView(center, 16);
+  L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+  ).addTo(map2);
+
+  polygon.addTo(map2);
+  // map1.fitBounds(bounds);
+  map2.fitBounds(bounds);
+  L.marker(center).addTo(map1);
+  L.marker(center).addTo(map2);
+</script>
+
+</html>

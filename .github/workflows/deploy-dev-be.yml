@@ -1,0 +1,192 @@
+name: Deploy Dev Backends
+
+on:
+  push:
+    branches:
+      - dev-v2
+    paths:
+      - "backend-core/**"
+      - "backend-ai/**"
+      - ".github/workflows/deploy-dev-be.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-backend-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy backend-core + backend-ai (dev)
+    runs-on: ubuntu-latest
+    environment: dev
+    timeout-minutes: 30
+
+    env:
+      SSH_HOST: ${{ secrets.DEV_SSH_HOST }}
+      SSH_USER: ${{ secrets.DEV_SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      REMOTE_BASE_DIR: /home/ubuntu/aaron-real-estate
+      CORE_APP_NAME: backend-core
+      AI_APP_NAME: backend-ai
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH key and known_hosts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          echo "${{ secrets.DEV_SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          if [ -n "${{ secrets.DEV_SSH_KNOWN_HOSTS }}" ]; then
+            echo "${{ secrets.DEV_SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${SSH_PORT:-22}" -H "${SSH_HOST}" > ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+          cat <<EOF > ~/.ssh/config
+          Host dev-server
+            HostName ${SSH_HOST}
+            User ${SSH_USER}
+            Port ${SSH_PORT:-22}
+            IdentityFile ~/.ssh/id_rsa
+            StrictHostKeyChecking yes
+            UserKnownHostsFile ~/.ssh/known_hosts
+            ServerAliveInterval 60
+            ServerAliveCountMax 3
+          EOF
+          chmod 600 ~/.ssh/config
+
+      - name: Sync backend-core source
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -az --delete \
+            --exclude ".git" \
+            --exclude "node_modules" \
+            --exclude "dist" \
+            --exclude ".env" \
+            --exclude ".env.*" \
+            -e "ssh" \
+            backend-core/ "dev-server:${REMOTE_BASE_DIR}/backend-core/"
+
+      - name: Sync backend-ai source
+        shell: bash
+        run: |
+          set -euo pipefail
+          rsync -az --delete \
+            --exclude ".git" \
+            --exclude "__pycache__" \
+            --exclude ".venv" \
+            --exclude "venv" \
+            --exclude ".env" \
+            --exclude ".env.*" \
+            -e "ssh" \
+            backend-ai/ "dev-server:${REMOTE_BASE_DIR}/backend-ai/"
+
+      - name: Write dev env files on server
+        shell: bash
+        env:
+          BACKEND_CORE_ENV: ${{ secrets.BACKEND_CORE_ENV_DEV }}
+          BACKEND_AI_ENV: ${{ secrets.BACKEND_AI_ENV_DEV }}
+        run: |
+          set -euo pipefail
+          ssh dev-server "mkdir -p ${REMOTE_BASE_DIR}/backend-core ${REMOTE_BASE_DIR}/backend-ai"
+
+          printf '%s' "${BACKEND_CORE_ENV}" \
+            | ssh dev-server "cat > ${REMOTE_BASE_DIR}/backend-core/.env.dev && chmod 600 ${REMOTE_BASE_DIR}/backend-core/.env.dev"
+
+          printf '%s' "${BACKEND_AI_ENV}" \
+            | ssh dev-server "cat > ${REMOTE_BASE_DIR}/backend-ai/.env.dev && chmod 600 ${REMOTE_BASE_DIR}/backend-ai/.env.dev"
+
+      - name: Build, migrate and restart both backends
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh dev-server "bash -s" <<'EOF'
+          set -euo pipefail
+
+          REMOTE_BASE_DIR="/home/ubuntu/aaron-real-estate"
+          CORE_DIR="${REMOTE_BASE_DIR}/backend-core"
+          AI_DIR="${REMOTE_BASE_DIR}/backend-ai"
+
+          # ---------- backend-core ----------
+          cd "$CORE_DIR"
+          rm -f .env 2>/dev/null || sudo rm -f .env
+          cp .env.dev .env
+          chmod 600 .env
+
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+          npm run build
+
+          set -a
+          . ./.env
+          set +a
+
+          npm run migration:run
+
+          if pm2 describe be-core >/dev/null 2>&1; then
+            pm2 restart be-core --update-env
+          else
+            pm2 start dist/main.js --name be-core --time
+          fi
+
+          # ---------- backend-ai -----------
+          cd "$AI_DIR"
+          rm -f .env 2>/dev/null || sudo rm -f .env
+          cp .env.dev .env
+          chmod 600 .env
+
+          if command -v python3.13 >/dev/null 2>&1; then
+            PYTHON_BIN="python3.13"
+          else
+            PYTHON_BIN="python3"
+          fi
+
+          if [ ! -d ".venv" ]; then
+            "$PYTHON_BIN" -m venv .venv
+          fi
+
+          . .venv/bin/activate
+          python -m pip install --upgrade pip
+
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          elif [ -f packages.txt ]; then
+            pip install -r packages.txt
+          else
+            echo "No requirements.txt or packages.txt found in backend-ai"
+            exit 1
+          fi
+
+          set -a
+          . ./.env
+          set +a
+
+          if pm2 describe backend-ai >/dev/null 2>&1; then
+            pm2 restart backend-ai --update-env
+          else
+            pm2 start "${AI_DIR}/.venv/bin/python" \
+              --name backend-ai \
+              --cwd "${AI_DIR}" \
+              --interpreter none \
+              --time \
+              -- -m uvicorn main:app --host 127.0.0.1 --port "${APP_PORT:-8001}"
+          fi
+
+          pm2 save
+          EOF

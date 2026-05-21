@@ -1,0 +1,23 @@
+---
+description: Automation and browser-integration patterns (scraper and headless flows)
+globs: {scraper/**,backend-core/src/modules/puppeteer-pdf/**,backend-ai/modules/scrapper_tool/**}
+alwaysApply: false
+---
+
+# Automation and Browser Integration Patterns
+
+This repository does not currently ship a dedicated browser extension app.
+Use this rule for automation-related work (scrapers, headless browser flows, and browser-driven extraction).
+
+## Patterns
+
+- Keep selectors/parsing logic isolated and easy to update.
+- Add retry, timeout, and failure classification for unstable external pages.
+- Capture enough logs to debug extraction failures without exposing secrets.
+- Favor deterministic parsing over model-only interpretation when feasible.
+
+## Verification
+
+- Validate success path and failure path for changed automation logic.
+- Document data-source assumptions and fallback behavior in the task file.
+- Update .agent-assistant/TRANSITION_PLAN.md if new scraper reliability risks are discovered.

@@ -1,0 +1,33 @@
+---
+description: Aaron-Real-Estate project context and architecture guardrails
+alwaysApply: true
+---
+
+# Project Context Rules
+
+## Repository Identity
+
+This repository is Aaron-Real-Estate with three main application areas:
+- backend-ai (FastAPI, Python)
+- backend-core (NestJS, TypeORM, TypeScript)
+- frontend (Vite, React, TypeScript)
+
+## Core Guardrails
+
+- Keep scraping/OCR extraction logic in backend-ai unless there is an explicit migration task.
+- Keep main domain APIs and business orchestration in backend-core modules.
+- Keep UI-only concerns in frontend.
+- Prefer minimal, scoped changes over broad refactors unless task explicitly requests refactor.
+
+## Documentation Discipline
+
+For any non-trivial task, ensure these are updated before final handoff:
+- .agent-assistant/CONTEXT.md
+- .agent-assistant/TRANSITION_PLAN.md (when bug/roadmap/risk changes)
+- task file created from .agent-assistant/templates/TASK_TEMPLATE.md
+
+## Validation Expectations
+
+- Run at least one relevant verification command per touched app.
+- Summarize command outcomes in task report.
+- Call out unexecuted checks explicitly with reason.

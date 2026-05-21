@@ -1,0 +1,14 @@
+# Remove MCP Server Config
+.vscode/
+
+# Remove Claude Server Config
+.claude/
+
+# Agent skills installed by `npx skills add` (local only; do not lose on git clean)
+.agents/
+
+# Remove Some Local Files
+*.log
+*.local
+*.env
+REVAMP_PLAN.md

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "skills": {
+    "copilotkit": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "cdbd6402b79849ad98f138f8bd29c3e2664212319fac2bc8ce909fd556f78baf"
+    },
+    "copilotkit-agui": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-agui/SKILL.md",
+      "computedHash": "caa459f227110d96c134bd2c997324252d623d63f576c8b3d0dd153e7760d4b6"
+    },
+    "copilotkit-contribute": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-contribute/SKILL.md",
+      "computedHash": "5ec9c65c0e70856b810d3a5f0e78d87f394c3d2c315a944df547963fbbf6c46e"
+    },
+    "copilotkit-debug": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-debug/SKILL.md",
+      "computedHash": "ae6e066c83393b7a4affe6215b1ae5a26c2a686e5c74165e54732b4013a34990"
+    },
+    "copilotkit-develop": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-develop/SKILL.md",
+      "computedHash": "f5527544b7b3c28b8e79b8e517ad772983b391caff7b8341381cdb1d769d1ea9"
+    },
+    "copilotkit-integrations": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-integrations/SKILL.md",
+      "computedHash": "ba0f03d14080fcdbe627106fd28cae1487f72179c7a6c8ff160e57e6c8be8179"
+    },
+    "copilotkit-self-update": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-self-update/SKILL.md",
+      "computedHash": "70eed1b8b32c31be7a2ba6c91a0cb8beacb381d0439a210e75ef78fe170f1366"
+    },
+    "copilotkit-setup": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-setup/SKILL.md",
+      "computedHash": "0b296b67bf3533283e086dab63a85a2bef6f4d86c37fa907c87769357021e9bb"
+    },
+    "copilotkit-upgrade": {
+      "source": "copilotkit/skills",
+      "sourceType": "github",
+      "skillPath": "skills/copilotkit-upgrade/SKILL.md",
+      "computedHash": "fdf63233b98da5c4b0aaae727bd33245a4e3f3f379a5c28f23f1bf19e20670a6"
+    }
+  }
+}

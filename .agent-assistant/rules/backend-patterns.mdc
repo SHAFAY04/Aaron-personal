@@ -1,0 +1,45 @@
+---
+description: Backend patterns for backend-core NestJS and backend-ai FastAPI
+globs: {backend-core/**/*.ts,backend-ai/**/*.py}
+alwaysApply: false
+---
+
+# Backend Patterns
+
+## backend-core (NestJS + TypeORM)
+
+- Place domain logic under backend-core/src/modules/<domain>/.
+- Keep controllers thin; move business logic to services.
+- Use DTOs and validation for request contracts.
+- Keep database changes migration-safe via TypeORM scripts.
+- Preserve existing module boundaries and constants/decorators/helpers patterns.
+- Migration rulebook (mandatory):
+	- Always use npm scripts for migration lifecycle.
+	- Allowed commands: npm run migration:generate, npm run migration:run, npm run migration:revert.
+	- Never hand-write or manually create migration files.
+	- If schema changes are needed, generate migration via script and review output only.
+
+Common commands:
+- npm run start:dev
+- npm run build
+- npm run test
+- npm run lint
+- npm run migration:generate
+- npm run migration:run
+- npm run migration:revert
+
+## backend-ai (FastAPI + Python)
+
+- Keep API routes in module route files and implementation in service files.
+- Reuse common middleware/auth utilities from backend-ai/common and backend-ai/core.
+- Keep scraper responses structured and deterministic where possible.
+- Avoid silently swallowing exceptions; return actionable error context.
+
+Common command:
+- uvicorn main:app --reload
+
+## Cross-Backend Rules
+
+- Do not duplicate business logic across backends without documented reason.
+- When backend-core depends on backend-ai output shape, document contract assumptions in task notes.
+- Any cross-backend behavior change must include integration verification notes.

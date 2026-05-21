@@ -1,0 +1,43 @@
+---
+description: Enforce staged feature and bug workflow with mandatory context updates
+alwaysApply: true
+---
+
+# Task Workflow Enforcement
+
+Every non-trivial feature or bug task follows this order:
+
+1. Senior Software Engineer
+2. Architecture Engineer
+3. Team Lead
+4. QA Engineer
+5. User sign-off
+
+## Required Inputs
+
+- Task file based on .agent-assistant/templates/TASK_TEMPLATE.md
+- Current context from .agent-assistant/CONTEXT.md
+- Active roadmap/bug status from .agent-assistant/TRANSITION_PLAN.md
+
+## Required Outputs Before User Handoff
+
+- Stage reports completed in task file.
+- Verification evidence included (commands and outcomes).
+- .agent-assistant/CONTEXT.md updated with recent change entry.
+- .agent-assistant/TRANSITION_PLAN.md updated when bugs/priority/risks changed.
+- Migration policy followed for backend-core schema changes:
+	- Use only npm run migration:generate, npm run migration:run, npm run migration:revert.
+	- Do not manually create migration files.
+
+## Rejection Conditions
+
+Reject and send back if any is missing:
+- Requirement coverage
+- Architectural safety
+- QA evidence
+- Context/status updates
+- Migration policy compliance for any schema change
+
+## Trivial Task Exception
+
+For tiny changes (typo/comment/doc-only), stages can be condensed, but task closeout must still record what changed and confirm whether context docs required updates.

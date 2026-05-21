@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Property Report</title>
+</head>
+
+<body>
+  <h1>Download Property Report</h1>
+  <label for="propertyId">Property ID:</label>
+  <input type="number" id="propertyId" value="0">
+  <select id="reportType">
+    <option value="Pulse">Pulse</option>
+    <option value="Full">Full</option>
+  </select>
+  <button id="downloadBtn">Download PDF</button>
+
+  <script>
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      const propertyId = document.getElementById('propertyId').value;
+      const reportType = document.getElementById('reportType').value;
+
+      try {
+        const response = await fetch('http://localhost:3001/property-report/report-gen', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': '*/*'
+          },
+          body: JSON.stringify({
+            realestatePropertyId: parseInt(propertyId),
+            reportType: reportType
+          })
+        });
+
+        if (!response.ok) throw new Error('Failed to generate report');
+
+        // Get PDF as blob
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        // Create temporary link to download
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `property_${propertyId}_${reportType}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    });
+  </script>
+</body>
+
+</html>

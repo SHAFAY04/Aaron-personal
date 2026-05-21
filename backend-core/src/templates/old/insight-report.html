@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LANDWISE NWA Signal Report</title>
+  <style>
+    @media print {
+      body {
+        margin: 0;
+      }
+
+      .page {
+        page-break-after: always;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f0f0f0;
+      margin: 0;
+    }
+
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 0 auto 20px;
+      background: white;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+    }
+
+    .cover-page {
+      background: #00333e;
+      display: flex;
+      flex-direction: column;
+      color: white;
+      padding: 60px;
+      position: relative;
+    }
+
+    .cover-page .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+      margin-bottom: 30px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .cover-page .logo-section span {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .cover-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: calc(11in - 120px);
+    }
+
+    .cover-page h1 {
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 100px;
+    }
+
+    .cover-page h1 .highlight {
+      color: #00b0fc;
+    }
+
+    .cover-page .geometric-shape {
+      position: absolute;
+      right: -100px;
+      bottom: -2px;
+      width: 600px;
+      height: 600px;
+      z-index: 1;
+      opacity: 0.3;
+    }
+
+    .cover-page .address-section {
+      z-index: 10;
+      margin-top: auto;
+    }
+
+    .cover-page .address-label {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+
+    .cover-page .address {
+      font-size: 20px;
+      font-weight: 600;
+      border-bottom: 2px solid #00b0fc;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      max-width: 250px;
+    }
+
+    .cover-page .report-by {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .cover-page .report-by a {
+      color: white;
+      text-decoration: underline;
+    }
+
+    .toc-page {
+      background: #00333e;
+      padding: 50px;
+      color: white;
+    }
+
+    .toc-page h2 {
+      font-size: 42px;
+      margin-bottom: 35px;
+      font-weight: 700;
+      color: white;
+      border: none;
+    }
+
+    .toc-section {
+      margin-bottom: 20px;
+    }
+
+    .toc-main {
+      font-size: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .toc-sub {
+      font-size: 12px;
+      margin-left: 25px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.9;
+    }
+
+    .toc-sub .page-num {
+      font-weight: 600;
+    }
+
+    .content-page {
+      padding: 25px 45px;
+      min-height: auto;
+      max-height: calc(11in - 120px);
+      overflow: visible;
+    }
+
+    .content-section {
+      break-inside: avoid;
+      /* Prevents breaking inside sections */
+      page-break-inside: avoid;
+    }
+
+    .page-header {
+      background: #002c37;
+      color: white;
+      padding: 15px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+    }
+
+    .page-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0;
+    }
+
+    .page-header .parcel-id {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .page-footer {
+      background: #F8F9FA;
+      border-top: 1px solid #00B0FC;
+      padding: 12px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      height: 60px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .page-footer .left {
+      font-weight: 500;
+    }
+
+    .page-footer .center {
+      text-align: center;
+    }
+
+    .page-footer .right {
+      text-align: right;
+    }
+
+    h2 {
+      color: #2c3e50;
+      font-size: 20px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid #11998e;
+    }
+
+    h3 {
+      color: #34495e;
+      font-size: 16px;
+      margin: 15px 0 8px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 12px;
+    }
+
+    .data-table th {
+      background: #00333e;
+      color: white;
+      padding: 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .data-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    /* Two Column Table */
+    .info-table-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 15px 0;
+      border: 1px solid #e0e0e0;
+      font-size: 12px;
+    }
+
+    .info-row {
+      display: contents;
+    }
+
+    .info-label {
+      background: #f0f0f0;
+      padding: 10px 15px;
+      font-weight: 600;
+      border-bottom: 1px solid #e0e0e0;
+      border-right: 1px solid #e0e0e0;
+      color: #00333e;
+    }
+
+    .info-value {
+      padding: 10px 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .info-grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px;
+      /* background: #f8f9fa; */
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .info-item strong {
+      color: #2c3e50;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .info-item .value {
+      color: #333;
+      font-size: 14px;
+    }
+
+    .flag-item {
+      display: flex;
+      align-items: center;
+      padding: 5px 7px;
+      margin: 4px 0;
+      /* background: #f8f9fa; */
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .flag-item .check {
+      color: #27ae60;
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .flag-item .cross {
+      color: #e74c3c;
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .flag-item div {
+      font-size: 14px;
+    }
+
+    .flag-item strong {
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .polygon-image {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      margin: 10px 0;
+    }
+
+    p {
+      margin: 8px 0;
+      text-align: justify;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .disclaimer {
+      margin-top: 12px;
+      padding: 10px;
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .sale-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+
+    .sale-history-table th {
+      background: #002c37;
+      color: white;
+      padding: 6px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sale-history-table td {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .sale-history-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    .swot-grid {
+      display: grid;
+      /* grid-template-columns: 1fr 1fr; */
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .swot-box {
+      /* background: #f8f9fa; */
+      padding: 10px;
+      border-radius: 6px;
+      /* border-left: 4px solid; */
+    }
+
+    .swot-box.strengths {
+      border-left-color: #27ae60;
+    }
+
+    .swot-box.weaknesses {
+      border-left-color: #e74c3c;
+    }
+
+    .swot-box.opportunities {
+      border-left-color: #3498db;
+    }
+
+    .swot-box.threats {
+      border-left-color: #f39c12;
+    }
+
+    .swot-box h4 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .swot-box ul {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      /* grid-template-columns: 1fr 1fr; */
+
+    }
+
+    .swot-box li {
+      font-size: 14px;
+      margin: 3px 0;
+    }
+
+    .metric-card {
+      /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+      /* color: white; */
+      border: 1px solid #00B0FC;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .metric-card .label {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .metric-card .value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .metric-card .subtext {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .visual-map {
+      width: 100%;
+      height: 500px;
+      /* background: #e8f4f8; */
+      border-radius: 6px;
+      /* margin: 12px 0; */
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-annotation {
+      position: absolute;
+      background: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      border-left: 3px solid #00b0fc;
+    }
+
+    .callout-box {
+      /* background: #e8f4f8; */
+      /* border-left: 4px solid #00b0fc; */
+      /* padding: 10px; */
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+
+    .callout-box .title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #00333e;
+    }
+
+    .callout-box .content {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    /* Last Page */
+    .last-page {
+      background: #00333e;
+      color: white;
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .last-page .top-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 40px;
+      /* border-bottom: 1px solid rgba(255, 255, 255, 0.2); */
+    }
+
+    .last-page .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .last-page .logo-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .last-page .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .last-page .copyright {
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.6;
+      opacity: 0.9;
+      height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      border: 1px solid #0da56f;
+      border-width: 0px 0px 0px 1px;
+      padding-left: 20px;
+      /* justify-content: space-between; */
+    }
+
+    .last-page .terms-link {
+      color: white;
+      text-decoration: underline;
+      font-size: 12px;
+      display: flex;
+      justify-content: end;
+      align-items: end;
+      height: 100px;
+      margin-top: 10px;
+    }
+
+    .last-page .middle-section {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      align-items: center;
+      padding: 60px 0;
+    }
+
+    .last-page .cta-box {
+      text-align: center;
+      max-width: 280px;
+      background: #003c47;
+      padding: 15px 30px;
+      border: 1px solid #003c47;
+      border-radius: 8px;
+      max-width: max-content;
+    }
+
+    .last-page .cta-box h3 {
+      font-size: 24px;
+      margin-bottom: 15px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .last-page .cta-box p {
+      font-size: 14px;
+      margin-bottom: 20px;
+      opacity: 0.9;
+      text-align: center;
+    }
+
+    .last-page .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #15d58f;
+      color: #0a3d4a;
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      text-decoration: none;
+      transition: transform 0.2s;
+    }
+
+    .last-page .cta-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .last-page .bottom-section {
+      text-align: center;
+      background: #003c47;
+      padding: 30px;
+      border: 1px solid #003c47;
+      border-radius: 8px;
+    }
+
+    .last-page .bottom-section h3 {
+      font-size: 28px;
+      margin-bottom: 15px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .last-page .bottom-section p {
+      font-size: 14px;
+      margin-bottom: 25px;
+      opacity: 0.9;
+      text-align: center;
+    }
+
+    .last-page .social-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .last-page .social-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #15d58f;
+      color: #0a3d4a;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      text-decoration: none;
+      transition: transform 0.2s;
+    }
+
+    .last-page .social-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 600;
+      margin: 2px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-available {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-required {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    /* .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+
+        .badge.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        } */
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 15px;
+      margin: 12px 0;
+    }
+
+    .property-image {
+      width: 100%;
+      height: 450px;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      border: 2px solid #e0e0e0;
+      color: #6c757d;
+      font-size: 16px;
+    }
+
+    .map-placeholder {
+      width: 100%;
+      height: 450px;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      border: 2px solid #e0e0e0;
+      color: #6c757d;
+      font-size: 16px;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+</head>
+
+<body>
+
+  <!-- Cover Page -->
+  <div class="page cover-page">
+    <div class="logo-section">
+      <svg class="logo-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 4 L8 12 L16 12 L24 20 L24 12 L16 4 Z" fill="#4dd4ac" opacity="0.8" />
+        <path d="M8 12 L16 20 L24 20 L16 12 Z" fill="#5de3ba" />
+      </svg>
+      <span>LANDWISE NWA</span>
+    </div>
+
+    <svg class="geometric-shape" xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+      <circle cx="300" cy="300" r="250" fill="#00b0fc" opacity="0.1" />
+      <circle cx="300" cy="300" r="180" fill="#00b0fc" opacity="0.15" />
+      <circle cx="300" cy="300" r="110" fill="#00b0fc" opacity="0.2" />
+    </svg>
+
+    <div class="cover-content">
+      <div class="title-section">
+        <h1><span class="highlight">Insight</span> Report</h1>
+      </div>
+
+      <div class="address-section">
+        <div class="address-label">Post Office Box</div>
+        <div class="address">Fayetteville, AR 72703</div>
+        <div class="report-by">Report by <a href="https://landwisenwa.com">LANDWISE NWA</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table of Contents -->
+  <div class="page toc-page">
+    <h2>Table of Contents</h2>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Property Summary</span><span class="page-num">3</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Highlights</span><span class="page-num">4</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Chain of Title</span><span class="page-num">4</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Location Profile</span><span class="page-num">5</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Land Profile</span><span class="page-num">6</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Demographics</span><span class="page-num">6</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Zoning & Use Regulations</span><span class="page-num">7</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Building Profiles</span><span class="page-num">7</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Assessed Value History</span><span class="page-num">8</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Utility & Infrastructure Summary</span><span class="page-num">8</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Environmental Status</span><span class="page-num">8</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Market Indicators</span><span class="page-num">9</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Similar Sales</span><span class="page-num">9</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Mortgage Information</span><span class="page-num">10</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Landwise Intelligence Summary</span><span class="page-num">10</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Landwise Score<sup style="font-size: 10px;">TM</sup></span><span
+          class="page-num">11</span></div>
+    </div>
+
+    <div class="toc-section">
+      <div class="toc-main"><span>Appendix / Source & Notes</span><span class="page-num">11</span></div>
+    </div>
+  </div>
+
+  <!-- Page 1: Location Overview -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Property Summary & Highlights</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <div class="property-image">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!4v1234567890!6m8!1m7!1sCAoSLEFGMVFpcE5fc1pVX2RZMkVnRWZfczRfX1JoZjBxUWFWQ0VnRWZfczRfX1Jn!2m2!1d36.0812!2d-94.1714!3f0!4f0!5f0.7820865974627469"
+          width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+      <div style="justify-content: center; display: flex; width: 100%;"><strong>GPS Coordinates:</strong> 34.6113,
+        -92.5348<br></div>
+      <h3>Property Summary</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Property Type</td>
+            <td style="width: 25%;">Office Building</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Parcel ID</td>
+            <td style="width: 25%;">805-04861-000</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Owner</td>
+            <td>First Service Bank</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Occupancy</td>
+            <td>Absentee Owner</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Site Area</td>
+            <td>0.27 Acres (11,761 SF)</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Building Area</td>
+            <td>1,056 SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Year Built</td>
+            <td>Not Available</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Renovation</td>
+            <td>Not Available</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Zoning</td>
+            <td>Commercial</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Overlay</td>
+            <td>Urban Corridor Overlay</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Flood Zone</td>
+            <td>X (Minimal Risk)</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Utilities</td>
+            <td>All Public</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 3</div>
+    </div>
+  </div>
+
+  <!-- Page 1: Location Overview -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Property Summary & Highlights</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Highlights</h3>
+      <div class="callout-box">
+        <ul class="highlights-list">
+          <li>Free and clear property with 100% equity position ($19,228 estimated equity).</li>
+          <li>Recently purchased in November 2023 for $425,000 by First Service Bank.</li>
+          <li>Cash purchase transaction - no existing mortgages.</li>
+          <li>Absentee owner (in-state) - potential opportunity for investors.</li>
+          <li>Located in minimal flood hazard zone (Zone X).</li>
+          <li>Commercial office building with 1,056 SF on 0.27 acres.</li>
+        </ul>
+      </div>
+      <h3>Chain of Title</h3>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Seller</th>
+            <th>Buyer</th>
+            <th>Price</th>
+            <th>Instrument</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>11/28/2023</td>
+            <td>Northern Properties Inc</td>
+            <td>First Service Bank</td>
+            <td>$425,000</td>
+            <td>Warranty Deed</td>
+            <td>Doc# 2023-020887</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 15px; font-size: 12px; color: #666;"><strong>Transaction Type:</strong> Non-Residential
+        Arm's Length Transaction · <strong>Purchase Method:</strong> Cash Purchase · <strong>Down Payment:</strong>
+        $425,000 (100% cash)</p>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 4</div>
+    </div>
+  </div>
+
+  <!-- Page 2: Location Profile & Demographics -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Location Profile & Demographics</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Location Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Address</td>
+            <td style="width: 25%;">1911 Highway 5 N, Benton, AR 72019</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Traffic Count (ADT)</td>
+            <td style="width: 25%;">18,400</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Census Tract</td>
+            <td>010511</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Census Block</td>
+            <td>2023</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Access</td>
+            <td colspan="3">Full curb cut on Main Street; secondary alley access</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Legal Description</td>
+            <td colspan="3">PT NENE 2023-020887</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Nearby Landmarks</td>
+            <td colspan="3">MLK Blvd (0.3 mi), Downtown Square (1.2 mi)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="map-placeholder">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3263.123!2d-92.5348!3d34.6113!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzTCsDM2JzQwLjciTiA5MsKwMzInMDUuMiJX!5e0!3m2!1sen!2sus!4v1234567890"
+          width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+
+      <!-- <h3>Fair Market Rents (HUD)</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <strong>Efficiency</strong>
+          <span class="value">$810/mo</span>
+        </div>
+        <div class="info-item">
+          <strong>1 Bedroom</strong>
+          <span class="value">$820/mo</span>
+        </div>
+        <div class="info-item">
+          <strong>2 Bedroom</strong>
+          <span class="value">$940/mo</span>
+        </div>
+        <div class="info-item">
+          <strong>3 Bedroom</strong>
+          <span class="value">$1,250/mo</span>
+        </div>
+        <div class="info-item">
+          <strong>4 Bedroom</strong>
+          <span class="value">$1,500/mo</span>
+        </div>
+      </div>
+      <h3>Ownership Information</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <strong>Owner Names</strong>
+          <span class="value">First Service Bank</span>
+        </div>
+        <div class="info-item">
+          <strong>Owner Type</strong>
+          <span class="value">Individual</span>
+        </div>
+        <div class="info-item">
+          <strong>Company Name</strong>
+          <span class="value">Not Available</span>
+        </div>
+        <div class="info-item">
+          <strong>Owner Occupied</strong>
+          <span class="value">No</span>
+        </div>
+
+        <div class="info-item">
+          <strong>Corporate Owned</strong>
+          <span class="value">No</span>
+        </div>
+        <div class="info-item">
+          <strong>Equity</strong>
+          <span class="value">Not Available</span>
+        </div>
+      </div> -->
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 5</div>
+    </div>
+  </div>
+
+  <!-- Page 2: Location Profile & Demographics -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Location Profile & Demographics</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+    <div class="content-page">
+      <h3>Land Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Lot Size</td>
+            <td style="width: 25%;">0.27 acres</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Lot Square Feet</td>
+            <td style="width: 25%;">11,761 SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Lot Width</td>
+            <td>27.5 ft</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Lot Depth</td>
+            <td>43.7 ft</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Topography</td>
+            <td>Gently sloping westward</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Elevation</td>
+            <td>1,284 ft</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Frontage</td>
+            <td>145 ft along Main Street</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Property Use</td>
+            <td>Office Bldg (General)</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Floodplain</td>
+            <td>Zone X (Minimal Risk)</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Shape</td>
+            <td>Rectangular</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Demographics</h3>
+      <p>HUD Fair Market Rents (2023)</p>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Unit Type</th>
+            <th>FMR Monthly Rent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Efficiency</td>
+            <td>$810</td>
+          </tr>
+          <tr>
+            <td>1 Bedroom</td>
+            <td>$820</td>
+          </tr>
+          <tr>
+            <td>2 Bedroom</td>
+            <td>$940</td>
+          </tr>
+          <tr>
+            <td>3 Bedroom</td>
+            <td>$1,250</td>
+          </tr>
+          <tr>
+            <td>4 Bedroom</td>
+            <td>$1,500</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 15px; font-size: 12px;"><strong>HUD Area:</strong> Little Rock-North Little Rock-Conway, AR
+        HUD Metro FMR Area<br>
+        <strong>Median Income:</strong> $76,810<br>
+        <strong>Census Tract:</strong> 010511
+      </p>
+    </div>
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 6</div>
+    </div>
+  </div>
+
+  <!-- Page 3: Zoning & Building Profile -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Zoning & Building Profile</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Zoning & Use Regulations</h3>
+      <p style="margin-bottom: 15px;"><strong>Zoning District:</strong> Commercial · <strong>Land Use:</strong>
+        Commercial · <strong>Property Use:</strong> Office Bldg (General)
+      </p>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 30%;">Permitted Uses</td>
+            <td>Retail, Office, Medical</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Height Limit</td>
+            <td>3 Stories</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Front Setback</td>
+            <td>15 ft</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Parking</td>
+            <td>1 per 300 SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">APN</td>
+            <td>805-04861-000</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Property Class</td>
+            <td>Commercial purposes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Building Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Structure Type</td>
+            <td style="width: 25%;">Office Building</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Building SF</td>
+            <td style="width: 25%;">1,056 SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Living SF</td>
+            <td>1,056 SF</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Year Built</td>
+            <td>Not Available</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Stories</td>
+            <td>1</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Parking Spaces</td>
+            <td>0 (per records)</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Basement</td>
+            <td>No Basement</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Pool</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Air Conditioning</td>
+            <td>Not Available</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Fireplace</td>
+            <td>No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 7</div>
+    </div>
+  </div>
+
+  <!-- Page 4: Assessed Value & Utilities -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Assessed Value & Utilities</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+    <div class="content-page">
+      <h3>Assessed Value History</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Land Value</th>
+            <th>Building Value</th>
+            <th>Total Assessed</th>
+            <th>Market Value</th>
+            <th>Taxes Due</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2025</td>
+            <td>$10,800</td>
+            <td>$8,428</td>
+            <td>$19,228</td>
+            <td>$96,140</td>
+            <td>$1,040.23</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size: 11px; color: #666; margin-top: 10px;">*Assessment Year: 2025 · Tax Year: 2024 · Market Land
+        Value: $54,000 · Market Improvement Value: $42,140</p>
+      <h3>Utility & Infrastructure Summary</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Utility</th>
+            <th>Provider</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Water</td>
+            <td>City of Fayetteville</td>
+            <td><span class="status-badge status-active">Active</span></td>
+          </tr>
+          <tr>
+            <td>Sewer</td>
+            <td>No Sewer Available</td>
+            <td><span class="status-badge status-required">Requires Septic</span></td>
+          </tr>
+          <tr>
+            <td>Electric</td>
+            <td>Ozarks Electric</td>
+            <td><span class="status-badge status-active">Active</span></td>
+          </tr>
+          <tr>
+            <td>Gas</td>
+            <td>Black Hills Energy</td>
+            <td><span class="status-badge status-active">Active</span></td>
+          </tr>
+          <tr>
+            <td>Fiber</td>
+            <td>AT&T Fiber</td>
+            <td><span class="status-badge status-available">Available</span></td>
+          </tr>
+          <tr>
+            <td>Trash</td>
+            <td>City of Fayetteville</td>
+            <td><span class="status-badge status-active">Active</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Environmental Status</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Flood Zone</td>
+            <td style="width: 25%;">X (Minimal Risk)</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Flood Description</td>
+            <td style="width: 25%;">Area of Minimal Flood Hazard</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Contamination Records</td>
+            <td>None reported</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Liens/Judgments</td>
+            <td>None reported</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Surrounding Uses</td>
+            <td colspan="3">Retail, office, single-family residential</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 8</div>
+    </div>
+  </div>
+
+  <!-- Page 5: Market Analysis -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Market Analysis</h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Market Indicators</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Building FAR</td>
+            <td style="width: 25%;">0.09</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Land-to-Building Ratio</td>
+            <td style="width: 25%;">11.1:1</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Last Sale Price</td>
+            <td>$425,000</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Price Per SF</td>
+            <td>$402/SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Sale Date</td>
+            <td>11/28/2023</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Purchase Method</td>
+            <td>Cash Purchase</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Estimated Equity</td>
+            <td>$19,228</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Equity Percent</td>
+            <td>100%</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Owner Type</td>
+            <td>Absentee / Cash Buyer</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Ownership Length</td>
+            <td>24 months</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Valuation Analysis</h3>
+      <div class="info-grid-3col">
+        <div class="metric-card">
+          <div class="label">Last Sale (2023)</div>
+          <div class="value">$425,000</div>
+          <div class="subtext">Cash transaction</div>
+        </div>
+        <div class="metric-card" style="background: #e8f4f8; border: 2px solid #00b0fc;">
+          <div class="label">County Value (2025)</div>
+          <div class="value">$96,140</div>
+          <div class="subtext">Market assessment</div>
+        </div>
+        <div class="metric-card">
+          <div class="label">Estimated Equity</div>
+          <div class="value">$19,228</div>
+          <div class="subtext">100% equity position</div>
+        </div>
+      </div>
+      <h3>Similar Sales & MLS Activity</h3>
+
+      <div class="callout-box">
+        <div class="title">📊 MLS Activity Status</div>
+        <div class="content">
+          <p><strong>Current MLS Status:</strong> Not Active</p>
+          <p style="margin-top: 10px;">This property is not currently listed on the MLS and has no recorded MLS history.
+            The most recent transaction was the November 2023 cash purchase for $425,000 by First Service Bank from
+            Northern Properties Inc.</p>
+        </div>
+      </div>
+      <h3>Recent Transaction Details</h3>
+      <table class="data-table" style="margin-top: 20px;">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Price/SF</th>
+            <th>Method</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>11/28/2023</td>
+            <td>Sale</td>
+            <td>$425,000</td>
+            <td>$402/SF</td>
+            <td>Cash Purchase</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top: 20px; font-size: 13px;">For comparable sales analysis in the Fayetteville area, prospective
+        buyers should consult with local commercial real estate brokers or conduct additional market research. The
+        property's Main Street location provides good visibility and access for commercial operations.</p>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 9</div>
+    </div>
+  </div>
+
+  <!-- Page 6: Mortgage Information & Intelligence Summary -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Mortgage Information & Landwise Intelligence Summary
+      </h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Mortgage Information</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Current Mortgage Balance</td>
+            <td style="width: 25%;">$0</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%;">Mortgage Holder</td>
+            <td style="width: 25%;">None</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Monthly Payment</td>
+            <td>$0</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Loan Type</td>
+            <td>N/A - Cash Purchase</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Equity Position</td>
+            <td>100%</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Estimated Equity</td>
+            <td>$19,228</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Landwise Intelligence <Summary></Summary>
+      </h3>
+      <div class="callout-box">
+        <div class="content" style="line-height: 1.8;">
+          <p>This commercial office property at 123 Main Street in Fayetteville, Arkansas presents a unique investment
+            profile with several notable characteristics based on comprehensive public records analysis.</p>
+
+          <p style="margin-top: 15px;"><strong>Key Strengths:</strong></p>
+          <ul style="margin-top: 10px;">
+            <li><strong>100% Equity Position:</strong> Property is free and clear with no mortgage debt, purchased for
+              cash in November 2023</li>
+            <li><strong>Clean Title:</strong> No liens, judgments, tax liens, or pre-foreclosure status reported in
+              public records</li>
+            <li><strong>Absentee Ownership:</strong> In-state absentee owner (First Service Bank) may present
+              acquisition opportunity</li>
+            <li><strong>Low Flood Risk:</strong> Located in Zone X (minimal flood hazard area) reducing insurance costs
+            </li>
+            <li><strong>Prime Location:</strong> Main Street frontage with high traffic count (18,400 ADT)</li>
+            <li><strong>Development Potential:</strong> Low FAR (0.09) and high land-to-building ratio (11.1:1) suggest
+              expansion possibilities</li>
+          </ul>
+
+          <p style="margin-top: 15px;"><strong>Important Considerations:</strong></p>
+          <ul style="margin-top: 10px;">
+            <li><strong>Valuation Gap:</strong> Significant discrepancy between 2023 purchase price ($425,000) and 2025
+              county assessment ($96,140) requires investigation</li>
+            <li><strong>Recent Ownership:</strong> Property purchased just 24 months ago - current owner may not be
+              motivated to sell</li>
+            <li><strong>Limited Building Data:</strong> Year built not available in records; air conditioning and
+              parking information incomplete</li>
+            <li><strong>Small Building:</strong> 1,056 SF structure on 0.27 acres represents significant
+              underutilization of land</li>
+            <li><strong>No MLS History:</strong> Property has never been listed, limiting comparable sales data
+              availability</li>
+            <li><strong>Investor Owner:</strong> Current owner is financial institution classified as cash
+              buyer/investor</li>
+          </ul>
+
+          <textarea style="margin-top: 15px;"><strong>Analysis:</strong> The substantial difference between the purchase price
+            and county assessment warrants thorough due diligence. Possible explanations include special use
+            circumstances, assessment methodology differences, or property condition factors not reflected in public
+            records. Prospective buyers should conduct comprehensive property inspection, title review, and independent
+            market analysis.</textarea>
+        </div>
+      </div>
+    </div>
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 10</div>
+    </div>
+  </div>
+
+  <!-- Page 7: Landwise Score & Appendix / Sources -->
+  <div class="page">
+    <div class="page-header">
+      <h3>Landwise Score, Source & Notes
+      </h3>
+      <div class="parcel-id">APN: 02-20888-000</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Landwise Score™</h3>
+
+      <div class="score-container">
+        <div class="score-badge">75</div>
+        <div class="score-description">
+          <h3>Good Investment Profile - Due Diligence Required</h3>
+          <p>The Landwise Score™ evaluates properties on a scale of 0-100 based on multiple factors:</p>
+          <ul style="margin-top: 10px;">
+            <li><strong>Title clarity:</strong> ✓ Excellent - Clean title, no liens or judgments</li>
+            <li><strong>Financial position:</strong> ✓ Excellent - 100% equity, no debt obligations</li>
+            <li><strong>Location:</strong> ✓ Very Good - Main Street frontage, high traffic</li>
+            <li><strong>Property data:</strong> ⚠️ Limited - Missing year built, HVAC, parking details</li>
+            <li><strong>Valuation:</strong> ⚠️ Requires investigation - Price vs assessment gap</li>
+            <li><strong>Environmental:</strong> ✓ Good - Minimal flood risk, no contamination</li>
+            <li><strong>Development potential:</strong> ✓ Good - Low FAR, expansion possible</li>
+          </ul>
+          <p style="margin-top: 12px;">A score of 75 indicates a solid property with strong fundamentals but requiring
+            additional due diligence to resolve valuation questions and verify building condition. The clean title, 100%
+            equity position, prime location, and development potential are significant positive factors. The valuation
+            discrepancy and limited building data warrant thorough investigation before acquisition.</p>
+        </div>
+      </div>
+
+      <h3>Appendix / Sources & Notes</h3>
+      <div class="disclaimer">
+        <strong>DISCLAIMER</strong><br>
+        Data compiled from public and proprietary sources; values are approximate and for illustrative purposes. This
+        report is not an appraisal and should not be relied upon as such. Information has been gathered from county
+        records, public databases, GIS systems, tax assessor data, and other sources believed to be reliable but has
+        not been independently verified. Users should conduct their own due diligence and consult with qualified
+        professionals including attorneys, appraisers, and financial advisors before making any investment or
+        development decisions. Landwise NWA makes no warranties or representations regarding the accuracy,
+        completeness, or timeliness of the information provided herein.
+      </div>
+    </div>
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | info@landwisenwa.com</div>
+      <div class="right">Page 11</div>
+    </div>
+  </div>
+
+  <div class="page last-page">
+    <div class="top-section">
+      <div class="logo-section">
+        <svg class="logo-icon" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 4 L8 12 L16 12 L24 20 L24 12 L16 4 Z" fill="#4dd4ac" opacity="0.8" />
+          <path d="M8 12 L16 20 L24 20 L16 12 Z" fill="#5de3ba" />
+        </svg>
+        <span class="logo-text">LANDWISE NWA</span>
+      </div>
+      <div class="copyright">
+        <div>Copyright © 2025 LANDWISE NWA</div>
+        <div>Solutions Inc. All rights reserved.</div>
+        <a href="#" class="terms-link">Terms and conditions</a>
+      </div>
+    </div>
+
+    <div class="middle-section">
+      <div class="cta-box">
+        <h3>Get in the loop</h3>
+        <p>Stay up to date on all our news and releases.</p>
+        <a href="#" class="cta-button">
+          <span class="fa fa-bell"></span>
+          <span>Subscribe</span>
+        </a>
+      </div>
+
+      <div class="cta-box">
+        <h3>Contact us</h3>
+        <p>Questions about your report or our consulting services?</p>
+        <a href="mailto:info@landwisenwa.com" class="cta-button">
+          <span class="fa fa-envelope"></span>
+          <span>info@landwisenwa.com</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="bottom-section">
+      <h3>Follow the action</h3>
+      <p>LANDWISE NWA never sleeps - check out all the action as it happens.</p>
+      <div class="social-buttons">
+        <a href="#" class="social-button">
+          <span class="fa fa-linkedin"></span>
+          <span>LinkedIn</span>
+        </a>
+        <a href="#" class="social-button">
+          <span class="fa fa-facebook"></span>
+          <span>Facebook</span>
+          <a href="#" class="social-button">
+            <span class="fa fa-instagram"></span>
+            <span>Instagram</span>
+          </a>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

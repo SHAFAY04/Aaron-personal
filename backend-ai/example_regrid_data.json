@@ -1,0 +1,357 @@
+{
+  "parcels": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -91.644431,
+                35.7671725
+              ],
+              [
+                -91.644372,
+                35.7671715
+              ],
+              [
+                -91.6442915,
+                35.7676125
+              ],
+              [
+                -91.6445935,
+                35.767616
+              ],
+              [
+                -91.644605,
+                35.767176
+              ],
+              [
+                -91.644431,
+                35.7671725
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "headline": "828 Broad St",
+          "path": "/us/ar/independence/ruddell/17586",
+          "fields": {
+            "ogc_fid": 17586,
+            "geoid": "05063",
+            "parcelnumb": "1103359000",
+            "parcelnumb_no_formatting": "1103359000",
+            "alt_parcelnumb1": "2769305063",
+            "alt_parcelnumb2": "063-1103359000",
+            "alt_parcelnumb3": "27693",
+            "usecode": "RI",
+            "zoning": "R-2",
+            "zoning_description": "General Family Residential",
+            "zoning_type": "Residential",
+            "zoning_subtype": "Multi Family",
+            "zoning_code_link": "https://zoneomics.com/code/batesville-AR",
+            "zoning_id": 13988975,
+            "numstories": 1.0,
+            "parvaltype": "MARKET",
+            "improvval": 29750.0,
+            "landval": 12900.0,
+            "parval": 42650.0,
+            "saleprice": 0.0,
+            "saledate": "2022-09-22",
+            "taxyear": "2025",
+            "owner": "HOOVER, ANN ET AL",
+            "mailadd": "828 BROAD ST",
+            "mail_addno": "828",
+            "mail_addstr": "BROAD",
+            "mail_addsttyp": "ST",
+            "mail_city": "BATESVILLE",
+            "mail_state2": "AR",
+            "mail_zip": "72501-7102",
+            "original_mailing_address": "{\"mailadd\":\"828 BROAD ST\",\"mail_city\":\"BATESVILLE\",\"mail_state2\":\"AR\",\"mail_zip\":\"72501\"}",
+            "address": "828 BROAD ST",
+            "saddno": "828",
+            "saddstr": "BROAD",
+            "saddsttyp": "ST",
+            "scity": "BATESVILLE",
+            "original_address": "{\"address\":\"828 BROAD ST\",\"saddno\":\"828\",\"saddstr\":\"BROAD\",\"saddsttyp\":\"ST\",\"scity\":\"BATESVILLE\",\"szip\":\"0\"}",
+            "city": "ruddell",
+            "county": "independence",
+            "state2": "AR",
+            "szip": "72501-7102",
+            "szip5": "72501",
+            "ll_address_count": 1,
+            "address_source": "county;cass",
+            "subdivision": "MAXFIELD SOUTHERN",
+            "lat": "35.767403",
+            "lon": "-91.644464",
+            "fema_flood_zone": "X",
+            "fema_flood_zone_subtype": "AREA OF MINIMAL FLOOD HAZARD",
+            "fema_flood_zone_raw": "[{\"zone\":\"X\",\"subtype\":\"AREA OF MINIMAL FLOOD HAZARD\",\"percent\":100}]",
+            "fema_flood_zone_data_date": "2023-10-17",
+            "fema_nri_risk_rating": "Relatively High",
+            "qoz": "Yes",
+            "qoz_tract": "05063490200",
+            "census_tract": "05063490600",
+            "census_block": "050634906002018",
+            "census_blockgroup": "050634906002",
+            "census_zcta": "72501",
+            "census_unified_school_district": "Batesville School District",
+            "ll_last_refresh": "2025-06-24",
+            "gisacre": 0.257,
+            "ll_gisacre": 0.29251,
+            "ll_gissqft": 12742,
+            "ll_bldg_footprint_sqft": 2567,
+            "ll_bldg_count": 4,
+            "plss_township": "013N",
+            "plss_section": "Section 16",
+            "plss_range": "006W",
+            "reviseddate": "2025-03-05",
+            "path": "/us/ar/independence/ruddell/17586",
+            "ll_stable_id": "parcelnumb",
+            "ll_uuid": "96336f88-53e7-423b-9669-fbe381452374",
+            "ll_updated_at": "2025-09-03 15:48:50 -0400",
+            "precisely_id": "P00002CCX7LW",
+            "placekey": "222@5pr-mxt-92k",
+            "dpv_status": "V",
+            "dpv_codes": "YNNNN",
+            "dpv_notes": "AABB",
+            "dpv_type": "S",
+            "cass_errorno": "A1",
+            "rdi": "Y",
+            "usps_vacancy": "N",
+            "usps_vacancy_date": "2025-08-01",
+            "lbcs_activity": 1100.0,
+            "lbcs_activity_desc": "Household",
+            "lbcs_function": 1000.0,
+            "lbcs_function_desc": "Residence or accommodation",
+            "lbcs_structure": 1000.0,
+            "lbcs_structure_desc": "Residential buildings",
+            "lbcs_site": 6000.0,
+            "lbcs_site_desc": "Developed site with buildings",
+            "lbcs_ownership": 1100.0,
+            "lbcs_ownership_desc": "Private persons and private joint ownership",
+            "housing_affordability_index": 79.0,
+            "population_density": 311.6,
+            "population_growth_past_5_years": -0.13,
+            "population_growth_next_5_years": -0.28,
+            "housing_growth_past_5_years": -0.2,
+            "housing_growth_next_5_years": 0.0,
+            "household_income_growth_next_5_years": 2.4,
+            "median_household_income": 24919.0,
+            "transmission_line_distance": 1347.0,
+            "roughness_rating": 1.0,
+            "highest_parcel_elevation": 84.61,
+            "lowest_parcel_elevation": 83.33
+          },
+          "context": {
+            "headline": "Ruddell, AR",
+            "name": "Ruddell, AR",
+            "path": "/us/ar/independence/ruddell",
+            "active": true
+          },
+          "ll_uuid": "96336f88-53e7-423b-9669-fbe381452374"
+        },
+        "id": 4480045
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -91.6832985,
+                36.1257515
+              ],
+              [
+                -91.683298,
+                36.12617
+              ],
+              [
+                -91.687396,
+                36.1259305
+              ],
+              [
+                -91.685855,
+                36.125815
+              ],
+              [
+                -91.6832985,
+                36.1257515
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "headline": "Untitled",
+          "path": "/us/ar/izard/strawberry/30843",
+          "fields": {
+            "ogc_fid": 30843,
+            "geoid": "05065",
+            "alt_parcelnumb1": "5065",
+            "parvaltype": "MARKET",
+            "city": "strawberry",
+            "county": "izard",
+            "state2": "AR",
+            "szip": "72532",
+            "szip5": "72532",
+            "ll_address_count": 0,
+            "address_source": "county",
+            "lat": "36.125938",
+            "lon": "-91.684752",
+            "fema_nri_risk_rating": "Relatively Moderate",
+            "qoz": "No",
+            "census_tract": "05065960100",
+            "census_block": "050659601003081",
+            "census_blockgroup": "050659601003",
+            "census_zcta": "72532",
+            "census_unified_school_district": "Izard Cty Consolidated Schools",
+            "ll_last_refresh": "2024-09-10",
+            "ll_gisacre": 2.35902,
+            "ll_gissqft": 102761,
+            "ll_bldg_count": 0,
+            "plss_township": "017N",
+            "plss_section": "Section 13",
+            "plss_range": "007W",
+            "path": "/us/ar/izard/strawberry/30843",
+            "ll_uuid": "49af7bbf-c64a-4547-8765-b15177223905",
+            "ll_updated_at": "2025-09-03 15:13:45 -0400",
+            "housing_affordability_index": 103,
+            "population_density": 12.3,
+            "population_growth_past_5_years": 0.25,
+            "population_growth_next_5_years": 0,
+            "housing_growth_past_5_years": -0.11,
+            "housing_growth_next_5_years": 0,
+            "household_income_growth_next_5_years": 2.9,
+            "median_household_income": 39081,
+            "transmission_line_distance": 6924,
+            "roughness_rating": 4,
+            "highest_parcel_elevation": 201.83,
+            "lowest_parcel_elevation": 167.06
+          },
+          "context": {
+            "headline": "Strawberry, AR",
+            "name": "Strawberry, AR",
+            "path": "/us/ar/izard/strawberry",
+            "active": true
+          },
+          "ll_uuid": "49af7bbf-c64a-4547-8765-b15177223905"
+        },
+        "id": 4478379
+      },
+      {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -91.7013415,
+                36.220132
+              ],
+              [
+                -91.7013395,
+                36.220474
+              ],
+              [
+                -91.7013345,
+                36.2207605
+              ],
+              [
+                -91.701357,
+                36.2208675
+              ],
+              [
+                -91.7014095,
+                36.220981
+              ],
+              [
+                -91.7029185,
+                36.220488
+              ],
+              [
+                -91.7033145,
+                36.2203585
+              ],
+              [
+                -91.7035565,
+                36.2202735
+              ],
+              [
+                -91.7035755,
+                36.220273
+              ],
+              [
+                -91.7037775,
+                36.220207
+              ],
+              [
+                -91.7013415,
+                36.220132
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "headline": "Untitled",
+          "path": "/us/ar/izard/jefferson/31187",
+          "fields": {
+            "ogc_fid": 31187,
+            "geoid": "05065",
+            "alt_parcelnumb1": "5065",
+            "parvaltype": "MARKET",
+            "scity": "Horseshoe Bend",
+            "city": "jefferson",
+            "county": "izard",
+            "state2": "AR",
+            "szip": "72512",
+            "szip5": "72512",
+            "ll_address_count": 0,
+            "address_source": "county,census_places",
+            "lat": "36.220445",
+            "lon": "-91.702156",
+            "fema_nri_risk_rating": "Relatively Moderate",
+            "qoz": "No",
+            "census_tract": "05065960100",
+            "census_block": "050659601001289",
+            "census_blockgroup": "050659601001",
+            "census_zcta": "72512",
+            "census_unified_school_district": "Izard Cty Consolidated Schools",
+            "ll_last_refresh": "2024-09-10",
+            "ll_gisacre": 2.603,
+            "ll_gissqft": 113389,
+            "ll_bldg_count": 0,
+            "plss_township": "018N",
+            "plss_section": "Section 14",
+            "plss_range": "007W",
+            "path": "/us/ar/izard/jefferson/31187",
+            "ll_uuid": "bbccac52-f52f-4beb-a3fc-23fbe211a0bf",
+            "ll_updated_at": "2025-09-03 15:13:45 -0400",
+            "housing_affordability_index": 85,
+            "population_density": 120.4,
+            "population_growth_past_5_years": 0.35,
+            "population_growth_next_5_years": 0.11,
+            "housing_growth_past_5_years": -0.09,
+            "housing_growth_next_5_years": 0,
+            "household_income_growth_next_5_years": 1.05,
+            "median_household_income": 47531,
+            "transmission_line_distance": 3070,
+            "roughness_rating": 4,
+            "highest_parcel_elevation": 226.83,
+            "lowest_parcel_elevation": 217.22
+          },
+          "context": {
+            "headline": "Jefferson, AR",
+            "name": "Jefferson, AR",
+            "path": "/us/ar/izard/jefferson",
+            "active": true
+          },
+          "ll_uuid": "bbccac52-f52f-4beb-a3fc-23fbe211a0bf"
+        },
+        "id": 4478410
+      }
+    ]
+  }
+}

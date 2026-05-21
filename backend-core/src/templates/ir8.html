@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANDWISE NWA Insight Report</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <style>
+    :root {
+      /* Primary Brand Colors */
+      --deep-loam: #354b3d;
+      --canopy-green: #354b3d;
+      --mineral-gray: #b0b5b5;
+      --stone-beige: #e1dcd0;
+      --oxide-rust: #b4774f;
+
+      /* Semantic Color Assignments */
+      --bg-dark: var(--canopy-green);
+      --bg-dark-alt: var(--deep-loam);
+      --bg-surface: #ffffff;
+      --bg-muted: #f8f9fa;
+      --bg-subtle: rgba(225, 220, 208, 0.3);
+
+      --text-primary: var(--deep-loam);
+      --text-secondary: #34495e;
+      --text-muted: #6c757d;
+      --text-on-dark: var(--stone-beige);
+      --text-on-dark-muted: rgba(225, 220, 208, 0.8);
+
+      --accent-primary: var(--oxide-rust);
+      --accent-secondary: var(--canopy-green);
+
+      --border-color: #e0e0e0;
+      --border-accent: var(--oxide-rust);
+
+
+      --deep-loam: #354b3d;
+      --loam-light: #4a6655;
+      --stone-beige: #e1dcd0;
+      --stone-mid: #c8c1b0;
+      --oxide-rust: #b4774f;
+      --rust-light: #d4966a;
+      --bg: #f6f3ee;
+      --white: #ffffff;
+      --ink: #1e2a22;
+      --ink-mid: #3a4a40;
+      --ink-soft: #6b7c72;
+      --check: #2d6a4f;
+      --cross: #9b2335;
+      --cross-bg: #fdf1f2;
+      --check-bg: #f0f7f4;
+
+      /* Typography */
+      --font-primary:
+        'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+        sans-serif;
+
+      /* Page geometry — footer clearance for client-side overflow split */
+      --content-padding-bottom: 70px;
+    }
+
+    .map {
+      height: 450px;
+      width: 100%;
+    }
+
+    @media print {
+      body {
+        margin: 0;
+      }
+
+      .page {
+        page-break-after: always;
+        margin: 0;
+        box-shadow: none;
+      }
+
+      .page:last-child {
+        page-break-after: auto;
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: #333;
+      margin: 0;
+    }
+
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 0 auto 20px;
+      background: white;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+    }
+
+
+    .brand-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(225, 220, 208, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(225, 220, 208, 0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cover-page {
+      background-color: var(--deep-loam);
+      color: var(--stone-beige);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-content {
+      z-index: 10;
+      height: 100%;
+      padding: 80px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      /* Tinting the image to beige using filters */
+      filter: brightness(0) saturate(100%) invert(94%) sepia(6%) saturate(375%) hue-rotate(338deg) brightness(98%) contrast(88%);
+    }
+
+    .logo-text {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--stone-beige);
+      text-transform: uppercase;
+    }
+
+    .title-block h1 {
+      font-size: 72px;
+      line-height: 0.95;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .title-block .subtitle {
+      font-size: 20px;
+      border-left: 3px solid var(--oxide-rust);
+      padding-left: 20px;
+      margin-top: 30px;
+      opacity: 0.9;
+      max-width: 400px;
+    }
+
+    .cover-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid rgba(225, 220, 208, 0.2);
+      padding-top: 30px;
+    }
+
+    .meta-item h5 {
+      color: var(--oxide-rust);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .toc-page {
+      background: var(--canopy-green);
+      padding: 50px;
+      color: white;
+    }
+
+    .toc-page h2 {
+      font-size: 42px;
+      margin-bottom: 35px;
+      font-weight: 700;
+      color: white;
+      border: none;
+    }
+
+    .toc-section {
+      margin-bottom: 20px;
+    }
+
+    .toc-main {
+      font-size: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .toc-sub {
+      font-size: 12px;
+      margin-left: 25px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.9;
+    }
+
+    .toc-sub .page-num {
+      font-weight: 600;
+    }
+
+    .content-page {
+      padding: 25px 45px var(--content-padding-bottom, 70px);
+      min-height: auto;
+      max-height: calc(11in - 120px);
+      overflow: visible;
+    }
+
+    .content-section {
+      break-inside: avoid;
+      /* Prevents breaking inside sections */
+      page-break-inside: avoid;
+    }
+
+    .page-header {
+      background: var(--canopy-green);
+      color: white;
+      padding: 15px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+    }
+
+    .page-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0;
+    }
+
+    .page-header .parcel-id {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .page-footer {
+      background: var(--stone-beige);
+      border-top: 1px solid var(--canopy-green);
+      padding: 12px 45px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      height: 60px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .page-footer .left {
+      font-weight: 500;
+    }
+
+    .page-footer .center {
+      text-align: center;
+    }
+
+    .page-footer .right {
+      text-align: right;
+    }
+
+    h2 {
+      color: #2c3e50;
+      font-size: 20px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid var(--canopy-green);
+    }
+
+    h3 {
+      color: #34495e;
+      font-size: 16px;
+      margin: 15px 0 8px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 12px;
+      table-layout: fixed;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: #e0e0e0;
+      margin: 10px 0 14px;
+    }
+
+    .data-table th {
+      background: var(--canopy-green);
+      color: white;
+      padding: 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .data-table th.table-header {
+      background: #2d5a3d;
+      color: #fff;
+    }
+
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid #e0e0e0;
+      word-wrap: break-word;
+      vertical-align: top;
+    }
+
+    .data-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    /* Two Column Table */
+    .info-table-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 15px 0;
+      border: 1px solid #e0e0e0;
+      font-size: 12px;
+    }
+
+    .info-row {
+      display: contents;
+    }
+
+    .info-label {
+      background: #f0f0f0;
+      padding: 10px 15px;
+      font-weight: 600;
+      border-bottom: 1px solid #e0e0e0;
+      border-right: 1px solid #e0e0e0;
+      color: #00333e;
+    }
+
+    .info-value {
+      padding: 10px 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .info-grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px;
+      /* background: #f8f9fa; */
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .info-item strong {
+      color: #2c3e50;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .info-item .value {
+      color: #333;
+      font-size: 14px;
+    }
+
+    .flag-item {
+      display: flex;
+      align-items: center;
+      padding: 5px 7px;
+      margin: 4px 0;
+      /* background: #f8f9fa; */
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    .flag-item .check {
+      color: #27ae60;
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .flag-item .cross {
+      color: #e74c3c;
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .flag-item div {
+      font-size: 14px;
+    }
+
+    .flag-item strong {
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .polygon-image {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      margin: 10px 0;
+    }
+
+    p {
+      margin: 8px 0;
+      text-align: justify;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .disclaimer {
+      margin-top: 12px;
+      padding: 10px;
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .sale-history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+
+    .sale-history-table th {
+      background: var(--canopy-green);
+      color: white;
+      padding: 6px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .sale-history-table td {
+      padding: 6px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .sale-history-table tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    .c3-swot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    /* Injected SWOT from buildSwotSection: two rows so PDF can paginate between rows */
+    .c3-swot-dynamic {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .c3-swot-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .c3-quad {
+      background: #f7f6f2;
+      border-radius: 6px;
+      border: 1px solid #e2ddd6;
+      overflow: visible;
+      position: relative;
+      page-break-inside: avoid;
+    }
+
+    .c3-quad.s { border-left: 4px solid #2d5a3d; }
+    .c3-quad.w { border-left: 4px solid #8b1a1a; }
+    .c3-quad.o { border-left: 4px solid #b4774f; }
+    .c3-quad.t { border-left: 4px solid #4a5568; }
+
+    .c3-q-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid #e2ddd6;
+    }
+
+    .c3-letter {
+      font-size: 28px;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .c3-quad.s .c3-letter { color: #2d5a3d; }
+    .c3-quad.w .c3-letter { color: #8b1a1a; }
+    .c3-quad.o .c3-letter { color: #b4774f; }
+    .c3-quad.t .c3-letter { color: #4a5568; }
+
+    .c3-word {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      font-weight: 600;
+      color: #666;
+      flex: 1;
+    }
+
+    .c3-count {
+      font-size: 10px;
+      color: #999;
+      font-style: italic;
+    }
+
+    .c3-list {
+      margin: 0;
+      padding: 8px 14px 12px;
+      list-style: none;
+    }
+
+    .c3-list li {
+      font-size: 12px;
+      margin-bottom: 6px;
+      line-height: 1.4;
+      color: #333;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .c3-list li:last-child { margin-bottom: 0; }
+
+    .c3-list li::before {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .c3-list-s li::before { content: '\2713'; color: #2d5a3d; font-weight: 700; }
+    .c3-list-w li::before { content: '\2193'; color: #8b1a1a; font-weight: 700; }
+    .c3-list-o li::before { content: '\203A'; color: #b4774f; font-weight: 700; font-size: 14px; line-height: 1.2; }
+    .c3-list-t li::before { content: '\25B2'; color: #4a5568; font-size: 8px; top: 3px; }
+
+    .metric-card {
+      /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+      /* color: white; */
+      border: 1px solid #00b0fc;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .metric-card .label {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .metric-card .value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .metric-card .subtext {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .visual-map {
+      width: 100%;
+      height: 500px;
+      /* background: #e8f4f8; */
+      border-radius: 6px;
+      /* margin: 12px 0; */
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-annotation {
+      position: absolute;
+      background: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      border-left: 3px solid #00b0fc;
+    }
+
+    .callout-box {
+      /* background: #e8f4f8; */
+      /* border-left: 4px solid #00b0fc; */
+      /* padding: 10px; */
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+
+    .callout-box .title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #00333e;
+    }
+
+    .callout-box .content {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .score-badge {
+      font-size: 24px;
+      color: #34495e;
+      font-weight: 800;
+    }
+
+    .last-page {
+      background: var(--deep-loam);
+      color: var(--stone-beige);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 60px;
+    }
+
+    /* Graphics */
+    .grid-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    .watermark {
+      position: absolute;
+      right: -100px;
+      bottom: 50px;
+      width: 500px;
+      opacity: 0.05;
+      transform: rotate(-15deg);
+      filter: invert(1);
+    }
+
+    .last-page .logo {
+      /* display: flex;
+      align-items: center; */
+      /* gap: 12px; */
+      /* font-weight: 700; */
+      /* text-transform: uppercase; */
+      /* letter-spacing: 1px; */
+      /* font-size: 24px; */
+      /* z-index: 10; */
+    }
+
+    .last-page .logo img {
+      width: 36px;
+      filter: brightness(0) invert(94%) sepia(6%) saturate(375%) hue-rotate(338deg) brightness(98%) contrast(88%);
+    }
+
+    .last-page h2 {
+      font-size: 42px;
+      margin-bottom: 40px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: var(--stone-beige);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .label {
+      color: var(--oxide-rust);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 5px;
+    }
+
+    .val {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .val a {
+      color: var(--stone-beige);
+      text-decoration: none;
+    }
+
+    .val a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-item {
+      margin-bottom: 20px;
+    }
+
+    .qr-code {
+      padding: 10px;
+      background: white;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .legal {
+      font-size: 10px;
+      opacity: 0.5;
+      border-top: 1px solid var(--oxide-rust);
+      padding-top: 20px;
+      text-align: justify;
+      line-height: 1.4;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 600;
+      margin: 2px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-not-allowed {
+      background: #ffce99;
+      color: #c26e14;
+    }
+
+    .status-active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-available {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-required {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    /* .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+
+        .badge.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        } */
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 15px;
+      margin: 12px 0;
+    }
+
+    .property-image {
+      width: 100%;
+      height: 450px;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      border: 2px solid #e0e0e0;
+      color: #6c757d;
+      font-size: 16px;
+    }
+
+    .map-placeholder {
+      width: 100%;
+      height: 450px;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      border: 2px solid #e0e0e0;
+      color: #6c757d;
+      font-size: 16px;
+    }
+
+    /* Comparable Property Analysis — Table Style */
+    .c3-comps {
+      margin: 16px 0;
+    }
+ 
+    .c3-comps-head {
+      margin-bottom: 10px;
+    }
+ 
+    .c3-comps-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--deep-loam);
+      border-bottom: 2px solid var(--oxide-rust);
+      padding-bottom: 5px;
+    }
+ 
+    .c3-comps-sub {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+ 
+    .c3-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+ 
+    .c3-tbl thead tr {
+      background: var(--deep-loam);
+      color: var(--stone-beige);
+    }
+ 
+    .c3-tbl thead th {
+      padding: 8px 10px;
+      font-weight: 600;
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+    }
+ 
+    .c3-tbl tbody tr {
+      border-bottom: 1px solid #e8e8e8;
+    }
+ 
+    .c3-tbl tbody tr:nth-child(even) {
+      background: #f8f7f4;
+    }
+ 
+    .c3-tbl tbody tr.subj-row {
+      background: rgba(53, 75, 61, 0.07);
+      font-weight: 600;
+    }
+ 
+    .c3-tbl tbody td {
+      padding: 8px 10px;
+      color: #333;
+    }
+ 
+    .td-tag {
+      display: inline-block;
+      background: var(--deep-loam);
+      color: var(--stone-beige);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+ 
+    .subj-row .td-tag {
+      background: var(--oxide-rust);
+    }
+ 
+    .td-psf {
+      text-align: right;
+      font-weight: 700;
+      color: var(--deep-loam);
+    }
+ 
+    .c3-tbl tfoot tr {
+      background: #f0ede6;
+      border-top: 2px solid var(--oxide-rust);
+    }
+ 
+    .c3-tbl tfoot td {
+      padding: 10px 10px;
+      vertical-align: top;
+    }
+ 
+    .foot-label {
+      display: block;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+      margin-bottom: 2px;
+    }
+ 
+    .foot-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--deep-loam);
+    }
+
+     /* ── TWO COLUMN LAYOUT ──────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+ 
+    /* ── USES CARD ──────────────────────────────── */
+    .uses-card {
+      background: var(--white);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e0e0e0;
+      /* box-shadow: 0 1px 4px rgba(53,75,61,0.06), 0 4px 16px rgba(53,75,61,0.04); */
+    }
+    .uses-card-header {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .uses-card-header.by-right { background: var(--deep-loam); }
+    .uses-card-header.conditional { background: var(--deep-loam); }
+    .uses-card-header.prohibited { background: var(--deep-loam); }
+    .uses-card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .by-right .uses-card-icon { background: rgba(180,119,79,0.3); }
+    .conditional .uses-card-icon { background: rgba(255,255,255,0.15); }
+    .uses-card-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--stone-beige);
+    }
+    .uses-card-sub {
+      font-size: 10px;
+      color: rgba(225,220,208,0.6);
+      margin-top: 1px;
+    }
+    .uses-list {
+      list-style: none;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .uses-list li {
+      font-size: 12.5px;
+      color: var(--ink-mid);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .uses-list li::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--oxide-rust);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .conditional-list li::before {
+      background: var(--oxide-rust);
+    }
+ 
+    /* ── PERMISSIONS GRID ─────────────────────── */
+    .permissions-section { }
+    .permissions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .perm-pill {
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .perm-pill.allowed {
+      background: var(--check-bg);
+      border: 1px solid rgba(45,106,79,0.2);
+    }
+    .perm-pill.not-allowed {
+      background: var(--cross-bg);
+      border: 1px solid rgba(155,35,53,0.15);
+    }
+
+    .perm-pill.not-specified {
+      background: #f0f0f0;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .perm-pill-icon {
+      font-size: 14px;
+      line-height: 1;
+    }
+    .perm-pill.allowed .perm-pill-icon { color: var(--check); }
+    .perm-pill.not-allowed .perm-pill-icon { color: var(--cross); }
+    .perm-pill-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .perm-pill-status {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+    }
+    .perm-pill.allowed .perm-pill-status { color: var(--check); }
+    .perm-pill.not-allowed .perm-pill-status { color: var(--cross); }
+
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+</head>
+
+<body>
+  <!-- Cover Page -->
+  <div class="page cover-page">
+    <div class="brand-grid"></div>
+
+    <div class="cover-content">
+      <div class="logo-lockup">
+        <img src="https://i.ibb.co/KxqrTjfh/landwise-logo.png" alt="Landwise" style="width: 200px;" />
+        <!-- <img src="https://i.ibb.co/8nDNCcR1/Landwise-Icon-1.png" class="logo-icon" alt="Icon" />
+        <span class="logo-text">Landwise NWA</span> -->
+      </div>
+
+      <div class="title-block">
+        <h1>Insight<br />Report</h1>
+        <div class="subtitle">
+          Comprehensive Parcel-Level Property Intelligence
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <div class="meta-item" style="text-align: left">
+          <h5>Address</h5>
+          <p style="font-size: 18px; font-weight: 600; text-align: left">
+            {{cover_pg_address_base_ph}}, {{cover_pg_city_ph}}, {{cover_pg_state_ph}}
+            {{cover_pg_zip_ph}}
+          </p>
+        </div>
+        <div class="meta-item" style="text-align: right">
+          <h5>Date</h5>
+          <p style="font-size: 18px; font-weight: 600; text-align: right">
+            {{report_gen_date_ph}}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table of Contents: rows filled by __landwiseApplyReportPageNumbers (after SWOT split in PDF) -->
+  <div class="page toc-page">
+    <h2>Table of Contents</h2>
+    <div id="toc-body"></div>
+  </div>
+
+  <!-- Page 1: Location Overview -->
+  <div class="page" data-landwise-content-split="1">
+    <div class="page-header">
+      <h3>Property Summary & Highlights</h3>
+      <div class="parcel-id">APN: {{apn_ph}}</div>
+    </div>
+
+    <div class="content-page">
+      <div class="property-image">
+          <div id="map1" class="map"></div>
+        </div>
+      <!-- <div style="justify-content: center; display: flex; width: 100%">
+          <strong>GPS Coordinates: </strong> {{propertyInfo_latitude}},
+          {{propertyInfo_longitude}}<br />
+        </div> -->
+
+      <h3>Property Summary</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Property Type
+            </td>
+            <td style="width: 25%">{{property_type_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Parcel ID
+            </td>
+            <td style="width: 25%">{{parcel_id_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Owner</td>
+            <td>{{owner_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Occupancy</td>
+            <td>{{occupancy_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Site Area</td>
+            <!-- <td>{{lotInfo_lotAcres}} ({{lotInfo_lotSquareFeet}})</td> -->
+            <td>{{site_area_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Building Area
+            </td>
+            <td>{{building_area_ph}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Year Built</td>
+              <td>{{propertyInfo_yearBuilt}}</td>
+              <td style="background: #f0f0f0; font-weight: 800">Renovation</td>
+              <td>{{renovation}}</td>
+            </tr>
+            <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Zoning</td>
+              <td>{{lotInfo_landUse}}</td>
+              <td style="background: #f0f0f0; font-weight: 800">Overlay</td>
+              <td>{{overlay}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Zoning</td>
+            <td>{{zoning_code_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Year Built</td>
+            <td>{{year_built_ph}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Flood Zone</td>
+              <td>{{floodZoneType}} ({{floodZoneDescription}})</td>
+              <td style="background: #f0f0f0; font-weight: 800">Utilities</td>
+              <td>{{utilities}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Liens
+            </td>
+            <td>{{liens_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              County
+            </td>
+            <td>{{summary_county_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800;">Current MLS Status</td>
+            <td>{{current_mls_status_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800;">Judgements</td>
+            <td>{{judgements_ph}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right"></div>
+    </div>
+  </div>
+
+  <!-- Page 2: Highlights and Chain of Title -->
+  <div class="page report-page-highlights-cot">
+    <div class="page-header">
+      <h3>Property Summary & Highlights</h3>
+      <div class="parcel-id">APN: {{apn_ph}}</div>
+    </div>
+
+    <div class="content-page">
+      <div class="report-hl-block">
+        {{{highlights_ph}}}
+      </div>
+      <br />
+
+      {{{sale_section_ph}}}
+
+      <!-- <p style="margin-top: 20px; font-size: 13px">
+        For comparable sales analysis in the {{propertyInfo_address_city}}
+        area, prospective buyers should consult with local commercial real
+        estate brokers or conduct additional market research. The property's
+        {{propertyInfo_address_address}} location provides good visibility and
+        access for commercial operations.
+      </p> -->
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right"></div>
+    </div>
+  </div>
+
+  <!-- Page 3: Location Profile -->
+  <div class="page" data-landwise-content-split="1">
+    <div class="page-header">
+      <h3>Location Profile</h3>
+      <div class="parcel-id">APN: {{apn_ph}}</div>
+    </div>
+
+    <div class="content-page">
+      <h3>Location Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Address
+            </td>
+            <!-- <td style="width: 25%"> -->
+            <td>
+              {{location_address_base_ph}}, {{location_city_ph}},
+              {{location_state_ph}} {{location_zip_ph}}
+            </td>
+            <td style="background: #f0f0f0; font-weight: 800; ">
+                County
+              </td>
+            <td style="width: 25%">{{location_county_ph}}</td>
+            <!-- <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Traffic Count (ADT)
+              </td>
+              <td style="width: 25%">{{traffic_count_adt}}</td> -->
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Census Tract
+            </td>
+            <td>{{census_tract_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Census Block
+            </td>
+            <td>{{census_block_ph}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Access</td>
+              <td colspan="3">{{lotInfo_access}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Legal Description
+            </td>
+            <td colspan="3">{{legal_description_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Nearby Landmarks
+            </td>
+            <td colspan="3">{{nearby_landmarks_ph}}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div class="map-placeholder">
+        <div id="map2" class="map"></div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right"></div>
+    </div>
+  </div>
+
+  <!-- Page 4: Land Profile -->
+  <div class="page" data-landwise-content-split="1">
+    <div class="page-header">
+      <h3>Land & Zoning Profile</h3>
+      <div class="parcel-id">APN: {{apn_ph}}</div>
+    </div>
+    <div class="content-page">
+      <h3>Land Profile</h3>
+      <table class="data-table">
+        <tbody>
+          <!-- <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Lot Size
+            </td>
+            <td style="width: 25%">{{lot_size_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Lot Square Feet
+            </td>
+            <td style="width: 25%">{{lot_square_feet_ph}}</td>
+          </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Lot Width</td>
+            <td>{{lot_width_feet_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Lot Depth</td>
+            <td>{{lot_depth_feet_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Frontage</td>
+            <td>{{frontage_feet_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Elevation</td>
+            <td>{{elevation_feet_ph}}</td>
+          </tr>
+          <!-- <tr>
+              <td style="background: #f0f0f0; font-weight: 800">Topography</td>
+              <td>{{topography}}</td>
+              <td style="background: #f0f0f0; font-weight: 800">
+                Property Use
+              </td>
+              <td>{{lotInfo_propertyUse}}</td>
+            </tr> -->
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Floodplain</td>
+            <!-- <td>Zone {{floodZoneType}} ({{floodZoneDescription}})</td> -->
+            <td>{{floodplain_ph}}</td>
+            <!-- <td style="background: #f0f0f0; font-weight: 800">Shape</td>
+              <td>{{lotInfo_shape}}</td> -->
+          </tr>
+        </tbody>
+      </table>
+      <br />
+        <h3>Zoning & Use Regulations</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+              <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Zoning District
+              </td>
+              <td style="width: 25%">{{zoning_district_ph}}</td>
+               <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Land Use
+              </td>
+              <td style="width: 25%">{{land_use_ph}}</td>
+            </tr>
+            <tr>
+              <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+                Property Use
+              </td>
+              <td style="width: 25%">{{property_use_ph}}</td>
+               <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Front Setback
+            </td>
+            <!-- <td style="width: 25%">{{front_setback}}</td> -->
+            <td style="width: 25%">{{front_setback_ph}}</td>
+            </tr>           
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Parking</td>
+            <td style="width: 25%">{{parking_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">APN</td>
+            <td style="width: 25%">{{zoning_apn_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Property Class
+            </td>
+            <td style="width: 25%">{{property_class_ph}}</td>
+          </tr>
+        </tbody>
+      </table>
+      <br />
+            <h3>Assessed Value</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Assessment Year</td>
+            <td>{{assessment_year_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Assessed Land Value</td>
+            <td>{{land_value_ph}}</td>
+          </tr>
+          <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+            Assessed Building Value
+          </td>
+          <td>{{building_value_ph}}</td>
+          <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+            Total Assessed Value
+          </td>
+          <td>{{total_assessed_ph}}</td>
+         
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Market Value
+            </td>
+            <td>{{market_value_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Taxes Due</td>
+            <td>{{taxes_due_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Tax Year
+            </td>
+            <td>{{tax_year_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Market Land Value
+            </td>
+            <td>{{market_land_value_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">Market Improvement Value</td>
+            <td>{{market_improvement_value_ph}}</td>
+            
+            
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right"></div>
+    </div>
+  </div>
+
+  {{{permitted_land_uses_section_ph}}}
+  {{{development_controls_section_ph}}}
+
+  {{{swot_section_ph}}}
+
+  {{{comparable_section_ph}}}
+
+
+  <!-- Page 5: Mortgage Information & Summary -->
+  <div class="page" data-landwise-content-split="1">
+    <div class="page-header">
+      <h3>Mortgage Information & Summary</h3>
+      <div class="parcel-id">APN: {{apn_ph}}</div>
+    </div>
+
+    <div class="content-page">
+      <!-- <h3>Market Indicators</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Building FAR
+            </td>
+            <td style="width: 25%">{{building_far}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Land-to-Building Ratio
+            </td>
+            <td style="width: 25%">{{land_to_building_ratio}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Last Sale Price
+            </td>
+            <td>${{lastSale_saleAmount}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Price Per SF
+            </td>
+            <td>${{propertyInfo_pricePerSquareFoot}}/SF</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Sale Date</td>
+            <td>{{lastSale_saleDate}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Purchase Method
+            </td>
+            <td>{{lastSale_purchaseMethod}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Estimated Equity
+            </td>
+            <td>${{estimatedEquity}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Equity Percent
+            </td>
+            <td>{{equityPercent}}%</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">Owner Type</td>
+            <td>{{owner_type}} / {{cashBuyer}}</td>
+            <td>{{owner_type}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Ownership Length
+            </td>
+            <td>{{ownerInfo_ownershipLength}}</td>
+          </tr>
+        </tbody>
+      </table> -->
+      <!-- <p>
+        FAR and Land-to-Building Ratio are calculated using Gross Building Area and total site area only.  No adjustments have been made for net rentable area, above grade or floor level distinctions, parking exclusions, or jurisdiction-specific FAR definitions.
+      </p> -->
+      <br />
+            <h3>Mortgage Information</h3>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Current Mortgage Balance
+            </td>
+            <td style="width: 25%">{{current_mortgage_balance_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800; width: 25%">
+              Mortgage Holder
+            </td>
+            <td style="width: 25%">{{mortgage_holder_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Monthly Payment
+            </td>
+            <td>{{monthly_payment_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">Loan Type</td>
+            <td>{{loan_type_ph}}</td>
+          </tr>
+          <tr>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Equity Position Pct
+            </td>
+            <td>{{equity_position_pct_ph}}</td>
+            <td style="background: #f0f0f0; font-weight: 800">
+              Estimated Equity
+            </td>
+            <td>{{estimated_equity_ph}}</td>
+          </tr>
+        </tbody>
+      </table>
+      <br />
+      
+      <h3>Landwise Intelligence Summary</h3>
+      <div class="content" style="line-height: 1.8">
+        <p style="margin-top: 15px">
+          <strong>Analysis:</strong> {{analysis_ph}}
+        </p>
+
+        <div class="score-container">
+          <p style="margin-top: 12px">{{landwise_summary_ph}}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">LANDWISE NWA | Professional Parcel Intelligence</div>
+      <div class="center">www.landwisenwa.com | support@landwisenwa.com</div>
+      <div class="right"></div>
+    </div>
+  </div>
+
+  <!-- Last Page -->
+  <div class="page last-page">
+    <div class="grid-bg"></div>
+    <img src="https://i.ibb.co/8nDNCcR1/Landwise-Icon-1.png" class="watermark" alt="" />
+
+    <div class="logo">
+      <!-- <img src="https://i.ibb.co/8nDNCcR1/Landwise-Icon-1.png" alt="Landwise" />
+      Landwise -->
+      <img src="https://i.ibb.co/KxqrTjfh/landwise-logo.png" alt="Landwise" style="width: 200px;" />
+      <h2 style="margin-top: 30px; margin-bottom: 0;">
+        Turning data into <br /><span style="color: var(--oxide-rust)">decisive action.</span>
+      </h2>
+      <p>Our team is dedicated to providing the most accurate, up-to-date <br />real estate intelligence in Northwest
+        Arkansas.</p>
+
+    </div>
+
+    <div style="margin-top: 20px; position: relative; z-index: 10">
+      <div class="contact-grid">
+        <div>
+          <div class="label" style="margin-bottom: 15px; font-size: 13px">
+            Connect
+          </div>
+          <div class="contact-item">
+            <div class="label">Office</div>
+            <div class="val">Landwise NWA <br /> PO Box 8848<br /> Fayetteville AR, 72703</div>
+          </div>
+          <!-- <div class="contact-item">
+            <div class="label">Phone</div>
+            <div class="val">(479) 555-0199</div>
+          </div> -->
+          <div class="contact-item">
+            <div class="label">Email</div>
+            <div class="val">
+              <a href="mailto:support@landwisenwa.com">support@landwisenwa.com</a>
+            </div>
+          </div>
+        </div>
+        <div>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://landwisenwa.com&color=354B3D&bgcolor=E1DCD0"
+            class="qr-code" alt="QR Code" />
+          <p style="font-size: 12px; margin-top: 10px; opacity: 0.7">
+            Scan to explore our website.
+          </p>
+        </div>
+      </div>
+
+      <div class="legal">
+        © {{copyright_year_ph}} LANDWISE NWA. All rights reserved. The information contained herein is obtained from sources
+        believed to be reliable. However, we have not verified it and make no guarantee, warranty or representation
+        about it. It is submitted subject to the possibility of errors, omissions, change of price, rental or other
+        conditions, prior sale, lease or financing, or withdrawal without notice. We include projections, opinions,
+        assumptions or estimates for example only, and they may not represent current or future performance of the
+        property.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var PAGE_PX = 11 * 96;
+      var FOOTER_PX = 70;
+
+      function cloneHeaderFor(origPage) {
+        var src = origPage.querySelector('.page-header');
+        if (!src) return null;
+        /* Same title as the first sheet — avoids duplicate TOC rows. */
+        return src.cloneNode(true);
+      }
+
+      function cloneFooterFor(origPage) {
+        var src = origPage.querySelector('.page-footer');
+        if (!src) return null;
+        var f = src.cloneNode(true);
+        f.style.position = 'absolute';
+        return f;
+      }
+
+      function buildContinuationPage(origPage) {
+        var newPage = document.createElement('div');
+        newPage.className = 'page overflow-continuation';
+        newPage.setAttribute('data-landwise-content-split', '1');
+        newPage.style.position = 'relative';
+        newPage.style.overflow = 'hidden';
+
+        var hdr = cloneHeaderFor(origPage);
+        if (hdr) newPage.appendChild(hdr);
+
+        var wrap = document.createElement('div');
+        wrap.className = 'content-page';
+        wrap.style.paddingBottom = FOOTER_PX + 10 + 'px';
+        newPage.appendChild(wrap);
+
+        var ftr = cloneFooterFor(origPage);
+        if (ftr) newPage.appendChild(ftr);
+
+        return { page: newPage, contentWrap: wrap };
+      }
+
+      function splitTallSplittableTable(page, table, cutoffY) {
+        if (table.getBoundingClientRect().bottom <= cutoffY + 2) return false;
+        var tbody = table.querySelector('tbody');
+        if (!tbody) return false;
+        var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+        if (rows.length < 2) return false;
+        var splitAt = -1;
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].getBoundingClientRect().bottom > cutoffY + 2) {
+            splitAt = i;
+            break;
+          }
+        }
+        if (splitAt <= 0) return false;
+
+        var toMove = rows.slice(splitAt);
+        var built = buildContinuationPage(page);
+        var newPage = built.page;
+        var newWrap = built.contentWrap;
+
+        var newTable = document.createElement('table');
+        newTable.className = table.className;
+        var thead = table.querySelector('thead');
+        if (thead) newTable.appendChild(thead.cloneNode(true));
+        var newTb = document.createElement('tbody');
+        for (var j = 0; j < toMove.length; j++) {
+          newTb.appendChild(toMove[j]);
+        }
+        newTable.appendChild(newTb);
+        newWrap.appendChild(newTable);
+
+        page.parentNode.insertBefore(newPage, page.nextSibling);
+        return true;
+      }
+
+      function splitPageIfNeeded(page) {
+        if (page.getAttribute('data-landwise-content-split') !== '1') return false;
+        if (!page.querySelector('.page-header')) return false;
+
+        var contentDiv = page.querySelector('.content-page');
+        if (!contentDiv) return false;
+
+        var ftr = page.querySelector('.page-footer');
+        if (ftr) ftr.style.position = 'absolute';
+        contentDiv.style.paddingBottom = FOOTER_PX + 10 + 'px';
+
+        var pageTop = page.getBoundingClientRect().top;
+        var cutoffY = pageTop + PAGE_PX - FOOTER_PX;
+
+        var kids = Array.prototype.slice.call(contentDiv.children);
+        for (var t = 0; t < kids.length; t++) {
+          var ch = kids[t];
+          if (ch.tagName !== 'TABLE') continue;
+          if (
+            !ch.classList.contains('report-plu-splittable-table') &&
+            !ch.classList.contains('report-dev-splittable-table')
+          ) {
+            continue;
+          }
+          if (splitTallSplittableTable(page, ch, cutoffY)) return true;
+        }
+
+        var children = Array.prototype.slice.call(contentDiv.children);
+        if (!children.length) return false;
+
+        var overflowIdx = -1;
+        for (var i = 0; i < children.length; i++) {
+          var b = children[i].getBoundingClientRect().bottom;
+          if (b > cutoffY + 2) {
+            overflowIdx = i;
+            break;
+          }
+        }
+        if (overflowIdx === -1) return false;
+
+        var built = buildContinuationPage(page);
+        var newPage = built.page;
+        var newWrap = built.contentWrap;
+
+        var toMove = [];
+        for (var j = overflowIdx; j < children.length; j++) {
+          toMove.push(children[j]);
+        }
+        for (var k = 0; k < toMove.length; k++) {
+          newWrap.appendChild(toMove[k]);
+        }
+
+        page.parentNode.insertBefore(newPage, page.nextSibling);
+        return true;
+      }
+
+      window.__landwiseRunAutoPageSplitter = function () {
+        var guard = 0;
+        while (guard++ < 50) {
+          var any = false;
+          var pages = Array.prototype.slice.call(
+            document.querySelectorAll(
+              '.page[data-landwise-content-split="1"]:not(.report-page-swot):not(.report-page-highlights-cot)',
+            ),
+          );
+          for (var p = 0; p < pages.length; p++) {
+            if (splitPageIfNeeded(pages[p])) any = true;
+          }
+          if (!any) break;
+        }
+      };
+
+      function scheduleAutoSplit() {
+        if (typeof window.__landwiseRunAutoPageSplitter !== 'function') return;
+        function run() {
+          window.__landwiseRunAutoPageSplitter();
+          if (typeof window.__landwiseApplyReportPageNumbers === 'function') {
+            window.__landwiseApplyReportPageNumbers();
+          }
+        }
+        if (document.readyState === 'complete') {
+          setTimeout(run, 500);
+        } else {
+          window.addEventListener('load', function () {
+            setTimeout(run, 500);
+          });
+        }
+      }
+      scheduleAutoSplit();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      window.__landwiseApplyReportPageNumbers = function () {
+        var CONTENT_START_PAGE = 3;
+        var headers = Array.prototype.slice.call(
+          document.querySelectorAll('.page-header'),
+        );
+        var tocList = [];
+        var titleToIdx = Object.create(null);
+
+        function tocTitle(header) {
+          var attr = header.getAttribute('data-toc-title');
+          if (attr && attr.trim()) return attr.trim();
+          var h3 = header.querySelector('h3');
+          if (!h3) return '';
+          var raw = String(h3.textContent || '').trim();
+          /* Continuation sheets may still carry legacy "(cont.)" in the title. */
+          return raw.replace(/\s*\(cont\.?\)\s*$/i, '').trim();
+        }
+
+        function esc(s) {
+          return String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        headers.forEach(function (header, index) {
+          var pageNum = CONTENT_START_PAGE + index;
+          var pageDiv = header.closest('.page');
+          var footerRight =
+            pageDiv && pageDiv.querySelector('.page-footer .right');
+          if (footerRight) footerRight.textContent = 'Page ' + pageNum;
+
+          var title = tocTitle(header);
+          if (!title) return;
+
+          if (titleToIdx[title] === undefined) {
+            titleToIdx[title] = tocList.length;
+            tocList.push({ title: title, start: pageNum, end: pageNum });
+          } else {
+            tocList[titleToIdx[title]].end = pageNum;
+          }
+        });
+
+        var tocBody = document.getElementById('toc-body');
+        if (!tocBody) return;
+
+        tocBody.innerHTML = tocList
+          .map(function (item) {
+            return (
+              '<div class="toc-section">' +
+              '<div class="toc-main">' +
+              '<span>' +
+              esc(item.title) +
+              '</span>' +
+              '<span class="page-num">' +
+              String(item.start) +
+              '</span>' +
+              '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      };
+    })();
+  </script>
+</body>
+
+<script>
+  let coords = []
+  let center = []
+
+  // {{propertyInfo_address_address}}, {{propertyInfo_address_city}}, {{propertyInfo_address_state}} {{propertyInfo_address_zip}}
+  coords = {{{json coordinates }}};
+  center = {{{json center_coordinates }}};
+
+  const polygon = L.polygon(coords, {
+    color: 'red',
+    fillOpacity: 0.2
+  })
+  const bounds = polygon.getBounds();
+
+  const map1 = L.map('map1', { zoomControl: false }).setView(center, 15);
+  L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+  ).addTo(map1);
+  
+  L.tileLayer(
+    'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+    { attribution: '&copy; Esri' }
+  ).addTo(map1);
+
+  const map2 = L.map('map2', { zoomControl: false }).setView(center, 16);
+  L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+  ).addTo(map2);
+  
+  L.tileLayer(
+    'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+    { attribution: '&copy; Esri' }
+  ).addTo(map2);
+
+  polygon.addTo(map2);
+  // map1.fitBounds(bounds);
+  map2.fitBounds(bounds);
+  L.marker(center).addTo(map1);
+  L.marker(center).addTo(map2);
+</script>
+
+</html>

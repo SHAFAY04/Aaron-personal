@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Leaflet Map Screenshot</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+      #map {
+        height: 450px;
+        width: 100%;
+      }
+      /* Optional: Style for the button */
+      #screenshot-btn {
+        margin: 10px 0;
+        padding: 10px 15px;
+        background-color: #0078a8;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <button id="screenshot-btn">Take Screenshot</button>
+
+    <div id="map"></div>
+
+    <script>
+      let coords = [];
+      let center = [];
+
+      // 1911 Highway 5 N, Benton, AR 72019
+      coords = [
+        [34.611437003, -92.53485108],
+        [34.611497003, -92.53465398],
+        [34.611283986, -92.53454706],
+        [34.611117984, -92.53495998],
+        [34.61130001, -92.53504494],
+        [34.611437003, -92.53485108],
+      ];
+      center = [
+        34.61131, // latitude
+        -92.5348, // longitude
+      ];
+
+      // Create map temporarily with default zoom
+      const map = L.map('map', {
+        zoomControl: false,
+      }).setView(center, 16);
+
+      // Satellite (ESRI — free)
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      ).addTo(map);
+
+      // Polygon
+      const polygon = L.polygon(coords, {
+        color: 'red',
+        fillOpacity: 0.2,
+      }).addTo(map);
+
+      // Compute exact bounding box
+      const bounds = polygon.getBounds();
+
+      // Compute ideal zoom to fit 450px height
+      let idealZoom = map.getBoundsZoom(bounds, true);
+
+      // Clamp between 16 and 20
+      let mapZoom = Math.max(16, Math.min(20, idealZoom));
+
+      console.log('Zoom chosen:', mapZoom);
+
+      // Apply zoom
+      map.setView(center, 0);
+
+      // Pin / Marker
+      L.marker(center).addTo(map);
+
+      // 3. Screenshot function using html2canvas
+      document
+        .getElementById('screenshot-btn')
+        .addEventListener('click', function () {
+          // Tell Leaflet to redraw all tiles before capturing
+          map.invalidateSize();
+
+          // Capture the map container element
+          html2canvas(document.getElementById('map'), {
+            useCORS: true, // Important for external tile layers
+            allowTaint: true, // Allows for a tainted canvas, but might be required for some tile servers
+          }).then(function (canvas) {
+            // Convert the canvas to a data URL (PNG image)
+            const image = canvas.toDataURL('image/png');
+
+            // Create a temporary link element to trigger the download
+            const link = document.createElement('a');
+            link.href = image;
+            link.download = 'map_screenshot.png'; // Suggested file name
+
+            // Append to body, click it, and remove it
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          });
+        });
+    </script>
+  </body>
+</html>

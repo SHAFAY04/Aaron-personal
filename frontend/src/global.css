@@ -1,0 +1,318 @@
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Philosopher:wght@400;700&family=Poppins:wght@400;600&display=swap");
+
+:root {
+  --font-geist-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-geist-mono: "Lato", "SFMono-Regular", ui-monospace, monospace;
+  --font-philosopher: "Philosopher", "Poppins", serif;
+  --font-poppins: "Poppins", system-ui, sans-serif;
+  --background: #ffffff;
+  --foreground: #27282D;
+
+  /* Primary Color Palette */
+  --color-primary: #354B3D;        /* Primary: Dark Green */
+  --color-secondary: #E1DCD0;      /* Supporting: Light Beige */
+  --color-accent: #B4774F;         /* Supporting: Brown/Tan */
+
+  /* Neutral Colors */
+  --color-light: #E1DCD0;          /* Supporting: Light Beige */
+  --color-dark: #27282D;           /* Secondary: Dark Gray */
+  --color-muted: #B0B5B5;          /* Supporting: Light Gray */
+
+  /* Specific Use Cases */
+  --color-heading: #27282D;        /* Dark Gray for headings */
+  --color-ai-chat: #E1DCD0;        /* Light background for AI chat */
+  --color-suggestions: #E1DCD0;    /* Light background for suggestions */
+  --color-primary-green: #354B3D;  /* Same as primary */
+  --color-primary-gray: #B0B5B5;   /* Light Gray */
+
+  /* Effects */
+  --avatar-shadow: 0px 0px 14px 0px rgba(53, 75, 61, 0.14);
+
+  /* ── Forest green scale (brand greens, 950=darkest → 20=lightest) ── */
+  --color-forest-950: #152820;   /* near-black */
+  --color-forest-900: #203229;   /* deepest forest */
+  --color-forest-870: #273d33;   /* sidebar background */
+  --color-forest-860: #2a3b31;   /* deep dark green */
+  --color-forest-850: #2d4034;   /* primary button hover */
+  --color-forest-840: #2e4439;   /* deep text green */
+  --color-forest-830: #2f463a;   /* dark text / hover states */
+  --color-forest-820: #32483d;   /* nav item hover bg */
+  --color-forest-810: #344c40;   /* sidebar border / dark borders */
+  --color-forest-800: #354b3d;   /* = primary brand green */
+  --color-forest-700: #3f5549;   /* nav active bg */
+  --color-forest-650: #466053;   /* icons / medium borders */
+  --color-forest-580: #556760;   /* secondary btn hover */
+  --color-forest-560: #557168;   /* muted body text */
+  --color-forest-540: #58746a;   /* subtle text */
+  --color-forest-520: #5f7269;   /* subdued text */
+  --color-forest-500: #667870;   /* secondary btn base */
+  --color-forest-460: #6f8078;   /* placeholder / label text */
+  --color-forest-450: #6f837b;   /* icon / link muted */
+  --color-forest-420: #7b8f86;   /* file icons / subdued */
+  --color-forest-380: #8aa098;   /* pagination text */
+  --color-forest-340: #9ab0a7;   /* very muted text */
+  --color-forest-300: #b0bcb6;   /* disabled / faint */
+  --color-forest-260: #c2cbc6;   /* collapse btn text */
+  --color-forest-220: #d0d8d3;   /* nav idle text */
+  --color-forest-200: #d9ddda;   /* light borders */
+  --color-forest-150: #e5e9e7;   /* subtle borders */
+  --color-forest-130: #e8ece9;   /* light bg */
+  --color-forest-110: #e8f4f0;   /* accent light bg */
+  --color-forest-90:  #edf2ef;   /* very light bg */
+  --color-forest-85:  #eef2ef;   /* very light bg */
+  --color-forest-80:  #eef5f1;   /* very light bg */
+  --color-forest-60:  #f3f6f4;   /* surface */
+  --color-forest-50:  #f4f6f5;   /* hover surface */
+  --color-forest-40:  #f6f8f7;   /* surface */
+  --color-forest-30:  #f7f8f7;   /* surface alt */
+  --color-forest-20:  #f8faf9;   /* lightest surface */
+
+  /* ── Sand scale (warm amber / brown tones) ── */
+  --color-sand-700: #b4703b;   /* deep amber */
+  --color-sand-600: #b4774f;   /* = accent brown */
+  --color-sand-500: #cf8f58;   /* nav active icon warm */
+  --color-sand-400: #d8a96f;   /* light warm amber */
+  --color-sand-200: #e1bfa0;   /* badge border warm */
+  --color-sand-150: #e5be95;   /* lighter badge border */
+  --color-sand-100: #e1dcd0;   /* = beige secondary */
+  --color-sand-50:  #fff3e0;   /* warm off-white / warning bg */
+  --color-sand-25:  #fff7ef;   /* very warm off-white */
+
+  /* ── Ash scale (neutral grays) ── */
+  --color-ash-950: #0a0a0a;   /* near-black */
+  --color-ash-700: #616161;   /* medium-dark gray */
+  --color-ash-600: #6b7280;   /* medium gray */
+  --color-ash-400: #9ca3af;   /* light gray */
+  --color-ash-200: #cccccc;   /* border gray */
+  --color-ash-150: #e5e7eb;   /* light border */
+  --color-ash-130: #ededed;   /* very light */
+  --color-ash-50:  #f3f4f6;   /* near-white gray */
+  --color-ash-25:  #f5f5f5;   /* lightest gray */
+
+  /* ── White ── */
+  --color-white: #ffffff;
+
+  /* ── Success (bright greens for positive states) ── */
+  --color-success-800: #166534;   /* deep success text */
+  --color-success-700: #2e7d32;   /* success text */
+  --color-success-500: #32a56b;   /* success icon / accent */
+  --color-success-300: #90c594;   /* success indicator */
+  --color-success-200: #bee5cd;   /* success badge bg */
+  --color-success-100: #dcfce7;   /* success light bg */
+  --color-success-75:  #e8f5e9;   /* faint success bg */
+  --color-success-50:  #ecf9f1;   /* faintest success tint */
+
+  /* ── Warning (amber / orange alerts) ── */
+  --color-warning-700: #e65100;   /* deep orange warning */
+  --color-warning-500: #d97706;   /* amber warning */
+
+  /* ── Danger (red / error states) ── */
+  --color-danger-600: #dc2626;   /* error red */
+  --color-danger-500: #d94c4c;   /* danger / delete */
+  --color-danger-200: #f3c1c1;   /* light red */
+  --color-danger-50:  #fff1f1;   /* error tint */
+
+  /* ── Shadow tokens ── */
+  --shadow-xs:       rgba(0, 0, 0, 0.03);
+  --shadow-sm:       rgba(0, 0, 0, 0.05);
+  --shadow-md:       rgba(0, 0, 0, 0.18);
+  --shadow-lg:       rgba(0, 0, 0, 0.25);
+  --shadow-xl:       rgba(0, 0, 0, 0.35);
+  --shadow-brand-xs: rgba(53, 75, 61, 0.05);
+  --shadow-brand-sm: rgba(53, 75, 61, 0.1);
+  --shadow-brand-md: rgba(53, 75, 61, 0.14);
+}
+
+@theme inline {
+  /* Background & Foreground */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Main Color Palette - Full Colors */
+  --color-primary: #354B3D;
+  --color-secondary: #E1DCD0;
+  --color-accent: #B4774F;
+  --color-dark: #27282D;
+  --color-light: #E1DCD0;
+  --color-muted: #B0B5B5;
+
+  /* Specific Use Cases */
+  --color-heading: var(--color-heading);
+  --color-ai-chat: var(--color-ai-chat);
+  --color-suggestions: var(--color-suggestions);
+  --color-primary-green: var(--color-primary-green);
+  --color-primary-gray: var(--color-primary-gray);
+  
+  --color-forest-950: var(--color-forest-950);
+--color-forest-900: var(--color-forest-900);
+--color-forest-870: var(--color-forest-870);
+--color-forest-860: var(--color-forest-860);
+--color-forest-850: var(--color-forest-850);
+--color-forest-840: var(--color-forest-840);
+--color-forest-830: var(--color-forest-830);
+--color-forest-820: var(--color-forest-820);
+--color-forest-810: var(--color-forest-810);
+--color-forest-800: var(--color-forest-800);
+--color-forest-700: var(--color-forest-700);
+--color-forest-650: var(--color-forest-650);
+--color-forest-580: var(--color-forest-580);
+--color-forest-560: var(--color-forest-560);
+--color-forest-540: var(--color-forest-540);
+--color-forest-520: var(--color-forest-520);
+--color-forest-500: var(--color-forest-500);
+--color-forest-460: var(--color-forest-460);
+--color-forest-450: var(--color-forest-450);
+--color-forest-420: var(--color-forest-420);
+--color-forest-380: var(--color-forest-380);
+--color-forest-340: var(--color-forest-340);
+--color-forest-300: var(--color-forest-300);
+--color-forest-260: var(--color-forest-260);
+--color-forest-220: var(--color-forest-220);
+--color-forest-200: var(--color-forest-200);
+--color-forest-150: var(--color-forest-150);
+--color-forest-130: var(--color-forest-130);
+--color-forest-110: var(--color-forest-110);
+--color-forest-90: var(--color-forest-90);
+--color-forest-85: var(--color-forest-85);
+--color-forest-80: var(--color-forest-80);
+--color-forest-60: var(--color-forest-60);
+--color-forest-50: var(--color-forest-50);
+--color-forest-40: var(--color-forest-40);
+--color-forest-30: var(--color-forest-30);
+--color-forest-20: var(--color-forest-20);
+
+  --color-sand-50: var(--color-sand-50);
+  --color-sand-100: var(--color-sand-100);
+  --color-sand-200: var(--color-sand-200);
+  --color-sand-400: var(--color-sand-400);
+  --color-sand-600: var(--color-sand-600);
+  --color-sand-700: var(--color-sand-700);
+  --color-ash-950: var(--color-ash-950);
+--color-ash-700: var(--color-ash-700);
+--color-ash-600: var(--color-ash-600);
+--color-ash-400: var(--color-ash-400);
+--color-ash-200: var(--color-ash-200);
+--color-ash-150: var(--color-ash-150);
+--color-ash-130: var(--color-ash-130);
+--color-ash-50: var(--color-ash-50);
+--color-ash-25: var(--color-ash-25);
+
+--color-success-800: var(--color-success-800);
+--color-success-700: var(--color-success-700);
+--color-success-500: var(--color-success-500);
+--color-success-300: var(--color-success-300);
+--color-success-200: var(--color-success-200);
+--color-success-100: var(--color-success-100);
+--color-success-75: var(--color-success-75);
+--color-success-50: var(--color-success-50);
+
+--color-warning-500: var(--color-warning-500);
+--color-warning-700: var(--color-warning-700);
+
+--color-danger-600: var(--color-danger-600);
+--color-danger-500: var(--color-danger-500);
+--color-danger-200: var(--color-danger-200);
+--color-danger-50: var(--color-danger-50);
+
+  /* Fonts */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-philosopher: var(--font-philosopher);
+  --font-poppins: var(--font-poppins);
+
+  /* Effects */
+  --avatar-shadow: var(--avatar-shadow);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+
+
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+    overflow: visible;
+    background: var(--white);
+  }
+  
+  button, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.flex-1 {
+  flex: 1 1 0%;
+}
+
+.min-h-0 {
+  min-height: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+*::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+*::-webkit-scrollbar-track {
+  border-radius: 16px;
+  background-color: var(--color-light);
+}
+
+*::-webkit-scrollbar-track:hover {
+  background-color: var(--color-muted);
+}
+
+*::-webkit-scrollbar-track:active {
+  background-color: var(--color-muted);
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background-color: var(--color-primary);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-primary);
+  opacity: 0.8;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-primary);
+}
+
+.propertyCopilotSidebar {
+  z-index: 40;
+}
+
+.propertyCopilotSidebar .propertyCopilotWindow {
+  inset: auto 0.5rem 0.5rem auto;
+  width: min(28rem, calc(100vw - 1rem));
+  height: calc(100vh - 8px);
+  min-height: 22rem;
+  border-radius: 0.75rem;
+  transform-origin: bottom right;
+}
+

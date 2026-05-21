@@ -1,0 +1,31 @@
+---
+description: Frontend patterns for Vite React application
+globs: frontend/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Frontend Patterns
+
+## Architecture and State
+
+- Keep feature logic inside frontend/src/modules and page composition in frontend/src/pages.
+- Reuse shared components/hooks/utils before introducing new abstractions.
+- Keep form validation explicit and type-safe (React Hook Form + Zod where relevant).
+
+## API and Contracts
+
+- Keep API interaction predictable and typed.
+- Reflect backend contract changes in frontend types and request handling.
+- Add defensive UI states for loading, empty, and error conditions.
+
+## Quality Checks
+
+Run relevant checks before handoff:
+- npm run type-check
+- npm run lint
+- npm run build
+
+## UX Expectations
+
+- Preserve existing visual system unless task explicitly requests redesign.
+- Ensure desktop and mobile behavior remains stable for touched pages/components.

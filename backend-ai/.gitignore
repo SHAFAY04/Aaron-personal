@@ -1,0 +1,11 @@
+.env
+.env.dev
+.env.staging
+.env.prod
+
+alembic.ini
+**venv
+**__pycache__
+downloaded_files
+benton_data_stealth.json
+assessor_data_stealth.json

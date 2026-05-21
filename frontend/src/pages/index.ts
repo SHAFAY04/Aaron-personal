@@ -1,0 +1,12 @@
+export { default as PropertiesPage } from "./properties/PropertiesPage";
+export { default as PropertyDetailPage } from "./properties/PropertyDetailPage";
+export { default as ReportsPage } from "./reports/ReportsPage";
+export { default as DocumentsPage } from "./documents/DocumentsPage";
+export { default as ClientsPage } from "./clients/ClientsPage";
+export { default as MapsPage } from "./maps/MapsPage";
+export { default as SettingsPage } from "./settings/SettingsPage";
+export { default as LoginPage } from "./auth/LoginPage";
+export { default as SignupPage } from "./auth/SignupPage";
+export { default as NotFoundPage } from "./NotFoundPage";
+export { default as ErrorPage } from "./ErrorPage";
+export { default as DashboardPage } from "./dashboard/DashboardPage";
